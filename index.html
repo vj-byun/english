@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>왕초보 영어</title>
+<meta name="claude:search" content="영어를 처음 배우는 사람을 위한 한국어 학습 앱입니다. 오늘의 문장, 주제별 단어, 상황별 회화, 퀴즈, 복습장, 학습 기록을 씁니다. 밝은 바탕에 큰 버튼이 있는 휴대폰용 화면입니다.">
+<style>
+  :root{--bg:#fbf7ef;--card:#fff;--ink:#1f2933;--sub:#56616e;--line:#e6ddcc;--main:#0f6b5c;--soft:#e2f1ed;--ok:#146c2e;--okbg:#e4f5e8;--no:#a32929;--nobg:#fdeaea;font-size:17px}
+  @media (prefers-color-scheme:dark){:root{--bg:#141a1f;--card:#1e262d;--ink:#eef2f5;--sub:#b9c4cd;--line:#34404a;--main:#5fd0b8;--soft:#1f3b36;--ok:#7ee29a;--okbg:#193524;--no:#ffa5a5;--nobg:#3d2224}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+  main{max-width:560px;margin:0 auto;padding:14px 14px calc(110px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:52px}
+  h1{font-size:1.4rem;margin:0}
+  h2{font-size:1.1rem;margin:18px 0 8px}
+  button{font:inherit;color:inherit;cursor:pointer;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-weight:700}
+  button:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+  button.primary{background:var(--main);border-color:var(--main);color:var(--bg)}
+  button.on{border-color:var(--main);background:var(--soft)}
+  button:disabled{cursor:default;opacity:.55}
+  .menu{display:grid;gap:10px}
+  .menu button{min-height:68px;display:flex;align-items:center;gap:14px;text-align:left;font-size:1.15rem}
+  .menu span{font-size:1.6rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .en{font-size:1.45rem;font-weight:800;margin:0}
+  .pron{color:var(--main);font-weight:700;margin:2px 0}
+  .ko{font-size:1.1rem;margin:2px 0}
+  .sub{color:var(--sub);font-size:.95rem;margin:6px 0 0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .row>button{flex:1 1 7.5em}
+  .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+  .opts{display:grid;gap:8px;margin-top:12px}
+  .opts button{text-align:left}
+  .opts button.ok{background:var(--okbg);border-color:var(--ok);opacity:1}
+  .opts button.no{background:var(--nobg);border-color:var(--no);opacity:1}
+  .words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .answer{min-height:66px;border:2px dashed var(--line);border-radius:14px;padding:6px}
+  .notice{background:var(--nobg);color:var(--no);border-radius:14px;padding:12px;margin-bottom:12px;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 4px}
+  .stats b{display:block;font-size:1.7rem;color:var(--main)}
+  ul{padding-left:20px;margin:6px 0}
+  #toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:536px;margin:0 auto;background:#1f2933;color:#fff;border-radius:14px;padding:12px 14px;font-size:.95rem;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  #toast[hidden]{display:none}
+  .menu.home button{min-height:80px;padding:12px 14px}
+  .menu.home div{min-width:0}
+  .menu.home strong{display:block;font-size:1.15rem;line-height:1.35}
+  .menu.home small{display:block;margin-top:3px;font-size:.95rem;font-weight:500;line-height:1.4;color:var(--sub)}
+  .note{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-weight:700}
+  .label{margin:0 0 6px;font-size:1.05rem;font-weight:800;color:var(--main)}
+  .words button{min-width:60px}
+  .answer button{border-color:var(--main);background:var(--soft)}
+  .answer button:not(:disabled)::after{content:' ✕';content:' ✕' / '';font-size:.85em;color:var(--sub)}
+  body.starting main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:24px 24px calc(40px + env(safe-area-inset-bottom))}
+  body.starting #view{flex:1;display:flex}
+  header[hidden]{display:none}
+  .intro{flex:1;display:flex;flex-direction:column;text-align:center}
+  .hello{margin:auto 0;padding:32px 0}
+  .sprout{font-size:5rem;line-height:1;width:8.5rem;height:8.5rem;margin:0 auto 24px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+  .hello h1{font-size:2.1rem;color:var(--main)}
+  .hello p{margin:14px 0 0;font-size:1.15rem;line-height:1.7;color:var(--sub)}
+  .intro>button{width:100%;min-height:62px;font-size:1.2rem}
+  header{gap:6px}
+  header button.backbtn{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;margin-left:-8px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:var(--main);font-size:1.05rem;white-space:nowrap}
+  header button.backbtn:active{background:var(--soft)}
+  /* 양옆 폭을 똑같이 비워 제목을 화면 정중앙에 둬요. */
+  header{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;gap:0}
+  header h1{grid-column:2;text-align:center;font-size:min(1.4rem,7vw);line-height:1.35}
+  header h1:only-child{grid-column:1/-1}
+  header button.backbtn{grid-column:1;grid-row:1;justify-self:start;margin-left:-6px;padding:8px 6px;font-size:min(1.05rem,17px)}
+  /* 아이콘·글자 묶음을 조금 오른쪽으로. 아이콘 칸 폭을 같게 해서 글자 시작선을 맞춰요. */
+  .menu.home button{padding-left:clamp(16px,calc(20vw - 44px),36px)}
+  .menu.home span{flex:none;width:1.9rem;text-align:center;display:flex;justify-content:center}
+  #listTop{scroll-margin-top:10px}
+  .pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:16px}
+  .pager button{white-space:nowrap;padding:10px 6px}
+  .pager p{margin:0;text-align:center;min-width:4.5em;line-height:1.35}
+</style>
+</head>
+<body>
+<main>
+  <header id="head"></header>
+  <div id="warn"></div>
+  <div id="view"></div>
+</main>
+<div id="toast" role="alert" hidden></div>
+<script>
+'use strict';
+// 문장: [영어, 발음, 뜻, 상황, 빈칸 단어, [오답 3개], 설명]
+const DAILY = [
+ ['Hello!','헬로우','안녕하세요!','처음 만나거나 인사할 때 사용해요.','Hello',['Goodbye','Sorry','Thanks'],'Hello는 가장 기본이 되는 인사예요.'],
+ ['Thank you very much.','땡큐 베리 머치','정말 감사합니다.','도움이나 선물을 받았을 때 써요.','Thank',['Excuse','Help','Meet'],'Thank you는 감사, very much는 "정말 많이"예요.'],
+ ['I am sorry.','아이 앰 쏘리','미안합니다.','실수했거나 사과할 때 써요.','sorry',['happy','hungry','ready'],'sorry는 "미안한"이에요.'],
+ ['How are you?','하우 아 유','어떻게 지내세요?','아는 사람을 만나 안부를 물을 때 써요.','How',['Where','Who','When'],'How는 "어떻게"를 물어요.'],
+ ['I am fine.','아이 앰 파인','저는 잘 지내요.','안부 인사에 대답할 때 써요.','fine',['sick','late','cold'],'fine은 "괜찮은, 잘 지내는"이에요.'],
+ ['Nice to meet you.','나이스 투 미츄','만나서 반갑습니다.','처음 만난 사람에게 말해요.','meet',['eat','buy','go'],'meet은 "만나다"예요.'],
+ ['See you tomorrow.','씨 유 터마로우','내일 봐요.','다음 날 다시 만날 사람과 헤어질 때 써요.','tomorrow',['yesterday','today','morning'],'tomorrow는 "내일"이에요.'],
+ ['Good morning.','굿 모닝','좋은 아침이에요.','아침에 인사할 때 써요.','morning',['night','evening','afternoon'],'morning은 "아침"이에요.'],
+ ['I am hungry.','아이 앰 헝그리','배고파요.','식사하고 싶을 때 말해요.','hungry',['thirsty','tired','busy'],'hungry는 "배고픈"이에요.'],
+ ['I am tired.','아이 앰 타이어드','피곤해요.','쉬고 싶을 때 말해요.','tired',['hungry','happy','fine'],'tired는 "피곤한"이에요.'],
+ ['What is your name?','왓 이즈 유어 네임','이름이 뭐예요?','상대의 이름을 물을 때 써요.','name',['job','phone','house'],'name은 "이름"이에요.'],
+ ['I like music.','아이 라이크 뮤직','저는 음악을 좋아해요.','좋아하는 것을 말할 때 써요.','music',['movies','books','food'],'I like 뒤에 좋아하는 것을 말해요.'],
+ ['I do not know.','아이 두 낫 노우','모르겠어요.','답을 모를 때 솔직하게 말해요.','know',['eat','sleep','come'],'know는 "알다", do not은 "~하지 않다"예요.'],
+ ['Please say it again.','플리즈 쎄이 잇 어겐','다시 말해 주세요.','상대의 말을 못 들었을 때 써요.','again',['slowly','now','later'],'again은 "다시"예요.'],
+ ['Have a good day.','해브 어 굿 데이','좋은 하루 보내세요.','헤어질 때 건네는 인사예요.','day',['night','trip','meal'],'day는 "하루, 날"이에요.']
+];
+const SITS = {
+ '인사하기':[
+  ['My name is Mina.','마이 네임 이즈 미나','제 이름은 미나예요.','자기소개를 할 때 써요.','name',['friend','home','bag'],'My name is 뒤에 이름을 말해요.'],
+  ['I am from Korea.','아이 앰 프럼 코리아','저는 한국에서 왔어요.','출신을 말할 때 써요.','from',['to','at','on'],'from은 "~에서 온"이에요.'],
+  ['How about you?','하우 어바웃 유','당신은요?','같은 질문을 되물을 때 써요.','about',['old','much','many'],'How about you?는 "당신은 어때요?"예요.'],
+  ['Goodbye!','굿바이','안녕히 가세요!','헤어질 때 써요.','Goodbye',['Hello','Welcome','Sorry'],'Goodbye는 헤어질 때의 인사예요.'],
+  ['You\'re welcome.','유어 웰컴','천만에요.','고맙다는 말에 대답할 때 써요.','welcome',['sorry','hungry','late'],'Thank you에는 You\'re welcome으로 대답해요.'],
+  ['See you again.','씨 유 어겐','또 만나요.','다시 만나고 싶은 사람과 헤어질 때 써요.','again',['yesterday','very','too'],'again은 "다시"예요.'],
+  ['Good afternoon.','굿 애프터눈','좋은 오후예요.','낮에 인사할 때 써요.','afternoon',['night','morning','evening'],'afternoon은 "오후"예요.'],
+  ['Good evening.','굿 이브닝','좋은 저녁이에요.','저녁에 만나 인사할 때 써요.','evening',['morning','lunch','noon'],'evening은 "저녁"이에요.'],
+  ['Good night.','굿 나잇','잘 자요.','자기 전이나 밤에 헤어질 때 써요.','night',['day','morning','lunch'],'night은 "밤"이에요.'],
+  ['Long time no see.','롱 타임 노우 씨','오랜만이에요.','오랫동안 못 본 사람을 만났을 때 써요.','time',['room','name','bag'],'long time은 "오랜 시간"이에요.'],
+  ['Where are you from?','웨어 아 유 프럼','어디에서 오셨어요?','상대의 출신을 물을 때 써요.','from',['at','on','of'],'Where ~ from은 출신을 물어요.'],
+  ['Have a nice weekend.','해브 어 나이스 위켄드','좋은 주말 보내세요.','금요일에 헤어질 때 써요.','weekend',['morning','lunch','night'],'weekend는 "주말"이에요.'],
+  ['Take care.','테이크 케어','조심히 가세요.','헤어지며 상대를 챙기는 말이에요.','care',['bus','taxi','map'],'Take care는 "잘 지내요, 조심해요"예요.']],
+ '식당에서 주문하기':[
+  ["I'd like a coffee, please.",'아이드 라이크 어 커피 플리즈','커피 한 잔 주세요.','음료를 주문할 때 써요.','coffee',['juice','water','tea'],"I'd like는 \"~로 할게요\"라는 공손한 말이에요."],
+  ['Can I see the menu?','캔 아이 씨 더 메뉴','메뉴판 좀 볼 수 있을까요?','메뉴판을 달라고 할 때 써요.','menu',['bill','table','door'],'menu는 "메뉴판"이에요.'],
+  ['Water, please.','워터 플리즈','물 좀 주세요.','물을 부탁할 때 써요.','Water',['Bread','Salt','Milk'],'원하는 것 뒤에 please를 붙이면 공손해져요.'],
+  ['It is delicious.','잇 이즈 딜리셔스','맛있어요.','음식을 칭찬할 때 써요.','delicious',['expensive','hot','big'],'delicious는 "맛있는"이에요.'],
+  ['Check, please.','첵 플리즈','계산서 주세요.','식사를 마치고 계산할 때 써요.','Check',['Menu','Fork','Cup'],'check는 여기서 "계산서"예요.'],
+  ['A table for two, please.','어 테이블 포 투 플리즈','두 명 자리 부탁해요.','식당에 들어가서 인원을 말할 때 써요.','table',['menu','spoon','bill'],'for two는 "두 명을 위한"이에요.'],
+  ['What do you recommend?','왓 두 유 레커멘드','무엇을 추천하세요?','무엇을 먹을지 고르기 어려울 때 물어요.','recommend',['sleep','drive','wash'],'recommend는 "추천하다"예요.'],
+  ['I\'d like this, please.','아이드 라이크 디스 플리즈','이걸로 주세요.','메뉴를 손으로 가리키며 주문할 때 써요.','this',['am','is','very'],'this는 "이것"이에요.'],
+  ['Is it spicy?','이즈 잇 스파이시','매운가요?','주문하기 전에 맛을 물을 때 써요.','spicy',['open','late','far'],'spicy는 "매운"이에요.'],
+  ['Thank you for the meal.','땡큐 포 더 밀','잘 먹었습니다.','식사를 마치고 감사를 전할 때 써요.','meal',['map','room','bag'],'meal은 "식사"예요.'],
+  ['Are you ready to order?','아 유 레디 투 오더','주문하시겠어요?','점원이 주문을 받을 때 들어요.','order',['sleep','swim','drive'],'order는 "주문하다"예요.'],
+  ['Yes, I am ready.','예스 아이 앰 레디','네, 준비됐어요.','주문할 준비가 되었을 때 대답해요.','ready',['lost','sick','cold'],'ready는 "준비된"이에요.'],
+  ['For here or to go?','포 히어 오어 투 고우','드시고 가세요, 포장이세요?','카페나 패스트푸드점에서 들어요.','here',['you','me','is'],'for here는 "여기서 먹기", to go는 "포장"이에요.'],
+  ['To go, please.','투 고우 플리즈','포장해 주세요.','가지고 나가고 싶을 때 대답해요.','go',['eat','sit','see'],'to go는 "포장"이에요.'],
+  ['Can I have a fork?','캔 아이 해브 어 포크','포크 하나 주시겠어요?','포크가 필요할 때 써요.','fork',['room','map','ticket'],'fork는 "포크"예요.'],
+  ['No onions, please.','노우 어니언즈 플리즈','양파는 빼 주세요.','못 먹는 재료가 있을 때 써요.','onions',['maps','rooms','keys'],'No 뒤에 뺄 재료를 말해요.'],
+  ['Can I get more napkins?','캔 아이 겟 모어 냅킨즈','냅킨 좀 더 주시겠어요?','냅킨이 더 필요할 때 써요.','napkins',['passports','hotels','trains'],'more는 "더 많은"이에요.'],
+  ['Can I pay by card?','캔 아이 페이 바이 카드','카드로 계산해도 되나요?','계산 방법을 물을 때 써요.','card',['fork','soup','door'],'pay by card는 "카드로 내다"예요.'],
+  ['I am full.','아이 앰 풀','배불러요.','더 먹지 못할 때 말해요.','full',['lost','late','closed'],'full은 "배부른"이에요.'],
+  ['This is not my order.','디스 이즈 낫 마이 오더','이건 제가 주문한 게 아니에요.','다른 음식이 나왔을 때 써요.','order',['name','room','passport'],'my order는 "내가 주문한 것"이에요.']],
+ '쇼핑하기':[
+  ['How much is this?','하우 머치 이즈 디스','이거 얼마예요?','가격을 물을 때 써요.','much',['many','old','long'],'가격은 How much로 물어요.'],
+  ['I am just looking.','아이 앰 저스트 루킹','그냥 둘러보는 중이에요.','점원이 도와줄지 물을 때 대답해요.','looking',['eating','running','sleeping'],'just looking은 "그냥 보는 중"이에요.'],
+  ['Can I try this on?','캔 아이 트라이 디스 온','이거 입어 봐도 될까요?','옷을 입어 보고 싶을 때 써요.','try',['buy','sell','wash'],'try on은 "입어 보다"예요.'],
+  ['It is too big.','잇 이즈 투 빅','너무 커요.','크기가 맞지 않을 때 써요.','big',['small','long','cheap'],'big은 "큰", too는 "너무"예요.'],
+  ['I will take it.','아이 윌 테이크 잇','이걸로 할게요.','물건을 사기로 했을 때 써요.','take',['leave','break','wash'],'I will take it은 "그걸로 살게요"예요.'],
+  ['Do you have this in black?','두 유 해브 디스 인 블랙','이거 검은색 있어요?','다른 색을 찾을 때 써요.','black',['soup','taxi','noon'],'in black은 "검은색으로"예요.'],
+  ['Yes, we do.','예스 위 두','네, 있어요.','가게에 있다고 대답할 때 들어요.','do',['am','is','are'],'Do you ~? 질문에는 do로 대답해요.'],
+  ['Do you have a smaller size?','두 유 해브 어 스몰러 사이즈','더 작은 사이즈 있어요?','옷이 클 때 써요.','smaller',['later','hungry','sleepy'],'smaller는 "더 작은"이에요.'],
+  ['Where is the fitting room?','웨어 이즈 더 피팅 룸','탈의실이 어디예요?','옷을 입어 볼 곳을 찾을 때 써요.','fitting',['hungry','sleeping','raining'],'fitting room은 "탈의실"이에요.'],
+  ['It is too expensive.','잇 이즈 투 익스펜시브','너무 비싸요.','가격이 부담될 때 말해요.','expensive',['delicious','spicy','sleepy'],'expensive는 "비싼"이에요.'],
+  ['Can you give me a discount?','캔 유 기브 미 어 디스카운트','깎아 주실 수 있어요?','가격을 흥정할 때 써요.','discount',['passport','breakfast','station'],'discount는 "할인"이에요.'],
+  ['Is this on sale?','이즈 디스 온 쎄일','이거 할인 중인가요?','할인하는 물건인지 물어요.','sale',['foot','time','fire'],'on sale은 "할인 중"이에요.'],
+  ['I\'m looking for a gift.','아임 루킹 포 어 기프트','선물을 찾고 있어요.','점원에게 찾는 것을 말할 때 써요.','gift',['yesterday','hungry','slowly'],'gift는 "선물"이에요.'],
+  ['Can I get a bag?','캔 아이 겟 어 백','봉투 하나 주시겠어요?','물건을 담을 것이 필요할 때 써요.','bag',['station','morning','street'],'bag은 "가방, 봉투"예요.'],
+  ['Can I get a refund?','캔 아이 겟 어 리펀드','환불받을 수 있나요?','산 물건을 돌려주고 돈을 받고 싶을 때 써요.','refund',['sleep','hello','sunny'],'refund는 "환불"이에요.'],
+  ['Can I exchange this?','캔 아이 익스체인지 디스','이거 교환할 수 있나요?','다른 것으로 바꾸고 싶을 때 써요.','exchange',['sleep','rain','arrive'],'exchange는 "교환하다"예요.'],
+  ['Do you take cash?','두 유 테이크 캐시','현금도 받나요?','현금으로 내기 전에 물어요.','cash',['rain','noon','sleep'],'cash는 "현금"이에요.'],
+  ['What time do you close?','왓 타임 두 유 클로즈','몇 시에 문 닫아요?','가게 마감 시간을 물을 때 써요.','close',['spoon','happy','apple'],'close는 "닫다"예요.'],
+  ['We close at nine.','위 클로즈 앳 나인','9시에 닫아요.','마감 시간을 대답할 때 들어요.','nine',['black','bag','cash'],'at 뒤에 시각을 말해요.'],
+  ['It fits well.','잇 핏츠 웰','잘 맞아요.','옷 크기가 딱 맞을 때 말해요.','fits',['eats','sleeps','drinks'],'fit은 "크기가 맞다"예요.']],
+ '길 묻기':[
+  ['Excuse me.','익스큐즈 미','실례합니다.','모르는 사람에게 말을 걸 때 써요.','Excuse',['Thank','Call','Follow'],'Excuse me는 말을 걸기 전에 해요.'],
+  ['Where is the station?','웨어 이즈 더 스테이션','역이 어디예요?','역의 위치를 물을 때 써요.','station',['bank','hotel','park'],'station은 "역"이에요.'],
+  ['Where is the restroom?','웨어 이즈 더 레스트룸','화장실이 어디예요?','화장실을 찾을 때 써요.','restroom',['elevator','exit','market'],'restroom은 "화장실"이에요.'],
+  ['Turn left.','턴 레프트','왼쪽으로 도세요.','길을 안내할 때 들어요.','left',['right','back','around'],'left는 "왼쪽"이에요.'],
+  ['Go straight.','고우 스트레이트','곧장 가세요.','길을 안내할 때 들어요.','straight',['home','back','out'],'straight는 "곧장"이에요.'],
+  ['Turn right.','턴 라이트','오른쪽으로 도세요.','길을 안내할 때 들어요.','right',['soup','happy','milk'],'right는 "오른쪽"이에요.'],
+  ['How can I get to the museum?','하우 캔 아이 겟 투 더 뮤지엄','박물관에 어떻게 가요?','가는 방법을 물을 때 써요.','museum',['sleepy','hungry','slowly'],'get to는 "~에 가다"예요.'],
+  ['Take bus number five.','테이크 버스 넘버 파이브','5번 버스를 타세요.','버스 타는 법을 안내할 때 들어요.','bus',['soup','spoon','egg'],'take a bus는 "버스를 타다"예요.'],
+  ['Is it far from here?','이즈 잇 파 프럼 히어','여기서 먼가요?','거리를 물을 때 써요.','far',['much','many','old'],'far는 "먼"이에요.'],
+  ['No, it is close.','노우 잇 이즈 클로우스','아니요, 가까워요.','멀지 않다고 대답할 때 들어요.','close',['delicious','spicy','hungry'],'close는 여기서 "가까운"이에요.'],
+  ['How long does it take?','하우 롱 더즈 잇 테이크','얼마나 걸려요?','걸리는 시간을 물을 때 써요.','long',['many','old','tall'],'How long은 시간의 길이를 물어요.'],
+  ['It takes ten minutes.','잇 테익스 텐 미닛츠','10분 걸려요.','걸리는 시간을 대답할 때 들어요.','minutes',['dollars','apples','rooms'],'minute은 "분"이에요.'],
+  ['It is next to the bank.','잇 이즈 넥스트 투 더 뱅크','은행 옆에 있어요.','위치를 설명할 때 써요.','next',['eat','happy','slowly'],'next to는 "~ 옆에"예요.'],
+  ['It is across the street.','잇 이즈 어크로스 더 스트리트','길 건너편에 있어요.','위치를 설명할 때 써요.','across',['sleepy','yesterday','hungry'],'across는 "건너편에"예요.'],
+  ['Cross at the light.','크로스 앳 더 라이트','신호등에서 건너세요.','길 건너는 곳을 안내할 때 들어요.','light',['soup','egg','spoon'],'light는 여기서 "신호등"이에요.'],
+  ['Is there a bank near here?','이즈 데어 어 뱅크 니어 히어','근처에 은행이 있나요?','가까운 곳을 찾을 때 써요.','near',['eat','happy','blue'],'near here는 "이 근처에"예요.'],
+  ['Where is the bus stop?','웨어 이즈 더 버스 스탑','버스 정류장이 어디예요?','버스 타는 곳을 물을 때 써요.','stop',['soup','egg','milk'],'bus stop은 "버스 정류장"이에요.'],
+  ['Can you show me on the map?','캔 유 쇼우 미 온 더 맵','지도에서 보여 주실래요?','말로 이해하기 어려울 때 써요.','map',['soup','egg','milk'],'show는 "보여 주다"예요.'],
+  ['Go two blocks.','고우 투 블록스','두 블록 가세요.','얼마나 갈지 안내할 때 들어요.','blocks',['apples','eggs','spoons'],'block은 길과 길 사이의 구역이에요.'],
+  ['It is on your left.','잇 이즈 온 유어 레프트','왼편에 있어요.','목적지가 어느 쪽인지 알려 줄 때 들어요.','left',['soup','happy','late'],'on your left는 "당신의 왼쪽에"예요.']],
+ '여행하기':[
+  ['Here is my passport.','히어 이즈 마이 패스포트','여기 제 여권이에요.','공항에서 여권을 건넬 때 써요.','passport',['ticket','money','key'],'passport는 "여권"이에요.'],
+  ['I have a reservation.','아이 해브 어 레저베이션','예약했어요.','호텔이나 식당에 도착했을 때 써요.','reservation',['question','problem','cold'],'reservation은 "예약"이에요.'],
+  ['One ticket, please.','원 티킷 플리즈','표 한 장 주세요.','표를 살 때 써요.','ticket',['room','seat','map'],'ticket은 "표"예요.'],
+  ['Can you help me?','캔 유 헬프 미','도와주실 수 있어요?','도움을 청할 때 써요.','help',['call','see','hear'],'help는 "돕다"예요.'],
+  ['I am lost.','아이 앰 로스트','길을 잃었어요.','어디인지 모를 때 말해요.','lost',['late','sick','full'],'lost는 "길을 잃은"이에요.'],
+  ['Where is the airport?','웨어 이즈 디 에어포트','공항이 어디에 있나요?','공항 가는 길을 물을 때 써요.','airport',['apple','egg','fork'],'airport는 "공항"이에요.'],
+  ['Where is my room?','웨어 이즈 마이 룸','제 방은 어디인가요?','호텔에서 방 위치를 물을 때 써요.','room',['name','friend','meal'],'room은 "방"이에요.'],
+  ['Please call a taxi.','플리즈 콜 어 택시','택시를 불러 주세요.','호텔이나 식당에서 택시를 부탁할 때 써요.','taxi',['menu','spoon','soup'],'call a taxi는 "택시를 부르다"예요.'],
+  ['Where is the exit?','웨어 이즈 디 엑시트','출구가 어디인가요?','밖으로 나가는 곳을 찾을 때 써요.','exit',['milk','rice','name'],'exit는 "출구"예요.'],
+  ['What time is check-in?','왓 타임 이즈 체크 인','체크인은 몇 시예요?','호텔에 들어갈 수 있는 시간을 물어요.','time',['room','name','bag'],'What time은 "몇 시"를 물어요.'],
+  ['It is at three o\'clock.','잇 이즈 앳 쓰리 어클락','3시예요.','시간을 대답할 때 들어요.','three',['bag','room','hotel'],'o\'clock은 "~시 정각"이에요.'],
+  ['Can I leave my bags here?','캔 아이 리브 마이 백즈 히어','여기에 짐을 맡겨도 되나요?','짐을 잠시 맡기고 싶을 때 써요.','leave',['sleep','rain','smile'],'leave는 "두고 가다"예요.'],
+  ['Is breakfast included?','이즈 브렉퍼스트 인클루디드','아침 식사가 포함되나요?','숙박비에 아침이 들어 있는지 물어요.','breakfast',['passport','taxi','exit'],'included는 "포함된"이에요.'],
+  ['Can you take a picture for me?','캔 유 테이크 어 픽처 포 미','사진 좀 찍어 주실래요?','사진을 부탁할 때 써요.','picture',['sleep','hungry','late'],'take a picture는 "사진을 찍다"예요.'],
+  ['Where can I buy a ticket?','웨어 캔 아이 바이 어 티킷','표는 어디에서 사요?','매표소를 찾을 때 써요.','buy',['sleep','rain','smile'],'buy는 "사다"예요.'],
+  ['What time does the train leave?','왓 타임 더즈 더 트레인 리브','기차는 몇 시에 떠나요?','출발 시간을 물을 때 써요.','train',['soup','spoon','egg'],'leave는 "떠나다"예요.'],
+  ['I lost my bag.','아이 로스트 마이 백','가방을 잃어버렸어요.','물건을 잃어버렸을 때 말해요.','lost',['slept','rained','smiled'],'lost는 lose(잃다)의 과거형이에요.']]
+};
+// 단어: [영어, 발음, 뜻, 예문, 예문 뜻]
+const WORDS = {
+ '인사':[['hello','헬로우','안녕하세요','Hello, Tom.','안녕, 톰.'],['goodbye','굿바이','안녕히 가세요','Goodbye, see you.','잘 가요, 또 봐요.'],['thanks','땡스','고마워요','Thanks for your help.','도와줘서 고마워요.'],['sorry','쏘리','미안해요','Sorry, I am late.','미안해요, 늦었어요.'],['please','플리즈','부탁해요','Sit down, please.','앉아 주세요.'],['yes','예스','네','Yes, I do.','네, 그래요.'],['hi','하이','안녕 (가벼운 인사)','Hi, Mina.','안녕, 미나.'],['bye','바이','잘 가 (가벼운 인사)','Bye, Tom.','잘 가, 톰.'],['no','노우','아니요','No, thank you.','아니요, 괜찮아요.'],['welcome','웰컴','환영해요','Welcome to Korea.','한국에 오신 것을 환영해요.'],['afternoon','애프터눈','오후','Good afternoon.','좋은 오후예요.'],['evening','이브닝','저녁','Good evening.','좋은 저녁이에요.'],['name','네임','이름','My name is Tom.','제 이름은 톰이에요.'],['nice','나이스','좋은, 친절한','He is nice.','그는 친절해요.'],['meet','미트','만나다','Let\'s meet tomorrow.','내일 만나요.'],['again','어겐','다시','Try again.','다시 해 보세요.']],
+ '음식':[['water','워터','물','I drink water.','저는 물을 마셔요.'],['bread','브레드','빵','I like bread.','저는 빵을 좋아해요.'],['rice','라이스','밥, 쌀','I eat rice.','저는 밥을 먹어요.'],['apple','애플','사과','This apple is sweet.','이 사과는 달아요.'],['milk','밀크','우유','Milk is good.','우유는 좋아요.'],['chicken','치킨','닭고기','I want chicken.','저는 닭고기를 원해요.'],['coffee','커피','커피','I like coffee.','저는 커피를 좋아해요.'],['tea','티','차','Hot tea, please.','따뜻한 차 주세요.'],['juice','주스','주스','I want orange juice.','저는 오렌지 주스를 원해요.'],['soup','수프','수프, 국','The soup is hot.','수프가 뜨거워요.'],['salad','샐러드','샐러드','I eat salad.','저는 샐러드를 먹어요.'],['egg','에그','달걀','I eat an egg.','저는 달걀 하나를 먹어요.'],['meat','미트','고기','I don\'t eat meat.','저는 고기를 안 먹어요.'],['fish','피시','생선','This fish is fresh.','이 생선은 신선해요.'],['fruit','프루트','과일','I like fruit.','저는 과일을 좋아해요.'],['menu','메뉴','메뉴판','Here is the menu.','여기 메뉴판이에요.'],['table','테이블','탁자, 식당 자리','This table is clean.','이 탁자는 깨끗해요.'],['spoon','스푼','숟가락','I need a spoon.','숟가락이 필요해요.'],['fork','포크','포크','A fork, please.','포크 하나 주세요.'],['bill','빌','계산서','The bill, please.','계산서 주세요.']],
+ '여행':[['airport','에어포트','공항','Go to the airport.','공항으로 가세요.'],['passport','패스포트','여권','This is my passport.','이것은 제 여권이에요.'],['ticket','티킷','표','I need a ticket.','표가 필요해요.'],['hotel','호우텔','호텔','The hotel is near.','호텔은 가까워요.'],['bus','버스','버스','Take this bus.','이 버스를 타세요.'],['map','맵','지도','I have a map.','저는 지도가 있어요.'],['room','룸','방','My room is small.','제 방은 작아요.'],['bag','백','가방','This is my bag.','이것은 제 가방이에요.'],['luggage','러기지','여행 짐','Where is my luggage?','제 짐은 어디 있나요?'],['taxi','택시','택시','Let\'s take a taxi.','택시를 탑시다.'],['train','트레인','기차','The train is here.','기차가 왔어요.'],['station','스테이션','역','The station is near.','역은 가까워요.'],['street','스트리트','거리, 길','This street is long.','이 길은 길어요.'],['left','레프트','왼쪽','It is on the left.','왼쪽에 있어요.'],['right','라이트','오른쪽','Turn right.','오른쪽으로 도세요.'],['straight','스트레이트','곧장, 똑바로','Walk straight.','곧장 걸어가세요.'],['entrance','엔트런스','입구','Where is the entrance?','입구가 어디예요?'],['exit','엑시트','출구','The exit is over there.','출구는 저쪽이에요.'],['reservation','레저베이션','예약','I made a reservation.','예약을 했어요.'],['help','헬프','돕다, 도움','I need help.','도움이 필요해요.']],
+ '가족':[['mother','머더','어머니','My mother is kind.','우리 어머니는 다정해요.'],['father','파더','아버지','My father cooks.','우리 아버지는 요리해요.'],['friend','프렌드','친구','She is my friend.','그녀는 제 친구예요.'],['baby','베이비','아기','The baby is sleeping.','아기가 자고 있어요.'],['sister','씨스터','언니, 누나, 여동생','I have a sister.','저는 여자 형제가 있어요.'],['brother','브라더','형, 오빠, 남동생','My brother is tall.','제 남자 형제는 키가 커요.'],['family','패밀리','가족','I love my family.','저는 우리 가족을 사랑해요.'],['parents','페어런츠','부모님','My parents are busy.','부모님은 바쁘세요.'],['grandmother','그랜드머더','할머니','My grandmother is well.','할머니는 건강하세요.'],['grandfather','그랜드파더','할아버지','My grandfather reads.','할아버지는 책을 읽으세요.'],['son','썬','아들','He is my son.','그는 제 아들이에요.'],['daughter','도터','딸','She is my daughter.','그녀는 제 딸이에요.'],['husband','허즈번드','남편','This is my husband.','이 사람은 제 남편이에요.'],['wife','와이프','아내','This is my wife.','이 사람은 제 아내예요.'],['uncle','엉클','삼촌, 아저씨','My uncle is funny.','우리 삼촌은 재미있어요.'],['aunt','앤트','이모, 고모, 숙모','My aunt is a nurse.','우리 이모는 간호사예요.'],['cousin','커즌','사촌','I have a cousin.','저는 사촌이 있어요.'],['child','차일드','아이, 자녀','The child is happy.','그 아이는 행복해요.'],['grandson','그랜드썬','손자','My grandson is five.','제 손자는 다섯 살이에요.'],['granddaughter','그랜드도터','손녀','My granddaughter is cute.','제 손녀는 귀여워요.']],
+ '숫자':[['one','원','하나 (1)','One coffee, please.','커피 하나 주세요.'],['two','투','둘 (2)','I have two bags.','저는 가방이 두 개예요.'],['three','쓰리','셋 (3)','Three tickets, please.','표 세 장 주세요.'],['four','포','넷 (4)','We are four.','우리는 네 명이에요.'],['five','파이브','다섯 (5)','It is five dollars.','5달러예요.'],['ten','텐','열 (10)','Wait ten minutes.','10분 기다리세요.'],['zero','지로우','영 (0)','The number is zero.','숫자는 0이에요.'],['six','씩스','여섯 (6)','It is six o\'clock.','6시예요.'],['seven','쎄븐','일곱 (7)','I have seven books.','저는 책이 일곱 권 있어요.'],['eight','에잇','여덟 (8)','I get up at eight.','저는 8시에 일어나요.'],['nine','나인','아홉 (9)','Nine people are here.','아홉 명이 여기 있어요.'],['eleven','일레븐','열하나 (11)','He is eleven.','그는 열한 살이에요.'],['twelve','트웰브','열둘 (12)','Lunch is at twelve.','점심은 12시예요.'],['thirteen','써틴','열셋 (13)','She is thirteen.','그녀는 열세 살이에요.'],['fifteen','피프틴','열다섯 (15)','Wait fifteen minutes.','15분 기다리세요.'],['twenty','트웬티','스물 (20)','I am twenty.','저는 스무 살이에요.'],['thirty','써티','서른 (30)','It is thirty dollars.','30달러예요.'],['fifty','피프티','쉰 (50)','I need fifty dollars.','50달러가 필요해요.'],['hundred','헌드러드','백 (100)','One hundred dollars, please.','100달러입니다.'],['thousand','싸우전드','천 (1,000)','It is one thousand won.','천 원이에요.']],
+ '시간':[['today','터데이','오늘','I am busy today.','저는 오늘 바빠요.'],['tomorrow','터마로우','내일','See you tomorrow.','내일 봐요.'],['yesterday','예스터데이','어제','I was home yesterday.','어제 집에 있었어요.'],['morning','모닝','아침','I run in the morning.','저는 아침에 달려요.'],['night','나잇','밤','Good night.','잘 자요.'],['now','나우','지금','Let us go now.','지금 갑시다.'],['time','타임','시간, 시각','What time is it?','몇 시예요?'],['hour','아워','한 시간','Wait one hour.','한 시간 기다리세요.'],['minute','미닛','분','Just a minute.','잠깐만요.'],['second','쎄컨드','초','Wait a second.','잠시만요.'],['day','데이','하루, 날','It is a nice day.','좋은 날이에요.'],['week','위크','주, 일주일','See you next week.','다음 주에 봐요.'],['month','먼쓰','달, 월','I stay for one month.','저는 한 달 머물러요.'],['year','이어','해, 년','Happy New Year!','새해 복 많이 받으세요!'],['weekend','위켄드','주말','Have a good weekend.','좋은 주말 보내세요.'],['noon','눈','정오, 낮 12시','Let\'s meet at noon.','정오에 만나요.'],['early','얼리','일찍','I get up early.','저는 일찍 일어나요.'],['late','레이트','늦은, 늦게','Don\'t be late.','늦지 마세요.'],['Monday','먼데이','월요일','Today is Monday.','오늘은 월요일이에요.'],['Sunday','썬데이','일요일','I rest on Sunday.','저는 일요일에 쉬어요.']]
+};
+
+const ITEMS = {};
+const sentence = (id,a) => ITEMS[id] = {id,type:'s',en:a[0],pron:a[1],ko:a[2],use:a[3],blank:a[4],wrong:a[5],why:a[6]};
+DAILY.forEach((a,i)=>sentence('d'+i,a));
+Object.values(SITS).forEach((list,s)=>list.forEach((a,i)=>sentence('s'+s+'-'+i,a)));
+ITEMS['s0-0'].note='Mina 자리에 자신의 이름을 넣어 말해 보세요.';
+Object.values(WORDS).forEach((list,t)=>list.forEach((a,i)=>{const id='w'+t+'-'+i;ITEMS[id]={id,type:'w',en:a[0],pron:a[1],ko:a[2],ex:a[3],exKo:a[4]};}));
+
+// ---------- 화면별 구성 ----------
+// 다른 곳에 이미 있는 표현은 새로 만들지 않고 같은 항목을 함께 써요 (저장·기록 공유).
+const idOf=(type,en)=>Object.keys(ITEMS).find(id=>ITEMS[id].type===type&&ITEMS[id].en===en);
+const topicIds=name=>{
+  const t=Object.keys(WORDS).indexOf(name);
+  const shared=name==='인사'?['friend','today','tomorrow','morning'].map(w=>idOf('w',w)):[];
+  return WORDS[name].map((_,i)=>'w'+t+'-'+i).concat(shared);
+};
+// 상황: 이어지는 표현 [제목, [[표시, 문장]]], 나머지 문장 순서
+const TALK={
+ '인사하기':{
+  groups:[
+   ['안부 묻고 답하기',[['🙋 질문','How are you?'],['💬 답변','I am fine.'],['↩️ 되묻기','How about you?']]],
+   ['이름 묻고 답하기',[['🙋 질문','What is your name?'],['💬 답변','My name is Mina.']]],
+   ['감사하고 답하기',[['🙂 감사','Thank you very much.'],['💬 답변',"You're welcome."]]]],
+  rest:['Hello!','Good morning.','Nice to meet you.','Where are you from?','I am from Korea.','See you again.','Goodbye!','Good afternoon.','Good evening.','Good night.','Long time no see.','Have a nice weekend.','Take care.']},
+ '식당에서 주문하기':{
+  groups:[['추천 받고 주문하기',[['🙋 질문','What do you recommend?'],['➡️ 고른 뒤','I\'d like this, please.']]]],
+  rest:['A table for two, please.','Can I see the menu?','Water, please.',"I'd like a coffee, please.",'Is it spicy?','It is delicious.','Check, please.','Thank you for the meal.','Are you ready to order?','Yes, I am ready.','For here or to go?','To go, please.','Can I have a fork?','No onions, please.','Can I get more napkins?','Can I pay by card?','I am full.','This is not my order.']},
+ '여행하기':{
+  groups:[
+   ['길 묻고 답 듣기',[['🙋 질문','Where is the station?'],['💬 답변','Turn left.']]],
+   ['호텔 도착해서',[['1️⃣ 예약 말하기','I have a reservation.'],['2️⃣ 여권 내기','Here is my passport.'],['3️⃣ 방 묻기','Where is my room?']]]],
+  rest:['Where is the airport?','Where is the exit?','Please call a taxi.','One ticket, please.','How much is this?','I am lost.','Can you help me?','What time is check-in?','It is at three o\'clock.','Can I leave my bags here?','Is breakfast included?','Can you take a picture for me?','Where can I buy a ticket?','What time does the train leave?','I lost my bag.']}
+};
+
+// 묶음 밖에서 이어지는 질문과 답변 표시
+const QA={'Where are you from?':'🙋 질문','I am from Korea.':'💬 답변','Are you ready to order?':'🙋 질문','Yes, I am ready.':'💬 답변','For here or to go?':'🙋 질문','To go, please.':'💬 답변','Do you have this in black?':'🙋 질문','Yes, we do.':'💬 답변','What time do you close?':'🙋 질문','We close at nine.':'💬 답변','Is it far from here?':'🙋 질문','No, it is close.':'💬 답변','How long does it take?':'🙋 질문','It takes ten minutes.':'💬 답변','How can I get to the museum?':'🙋 질문','Take bus number five.':'💬 답변','What time is check-in?':'🙋 질문','It is at three o\'clock.':'💬 답변'};
+
+// ---------- 저장 ----------
+const KEY='easyEnglish.v1';
+let storeOk=true;
+let data={saved:[],wrong:{},log:{},font:17,rate:0.8};
+try{const raw=localStorage.getItem(KEY); if(raw) data=Object.assign(data,JSON.parse(raw));}catch(e){storeOk=false;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));storeOk=true;}catch(e){storeOk=false;} showWarn();}
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const dayLog=()=>data.log[today()]||(data.log[today()]={s:[],w:[],q:0,c:0});
+function studied(id){const l=dayLog(),list=l[ITEMS[id].type];if(!list.includes(id)){list.push(id);save();}}
+
+// ---------- 음성 ----------
+const canSpeak='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+// 음성 안내는 '발음 듣기'를 눌렀는데 재생할 수 없을 때만 잠깐 보여줘요.
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.hidden=!msg;
+  clearTimeout(toastTimer);
+  if(msg)toastTimer=setTimeout(()=>{t.hidden=true;},4000);
+}
+function speak(text,id){
+  if(!canSpeak){toast('이 화면에서는 소리가 지원되지 않아요. Chrome이나 Safari에서 열어 주세요.');return;}
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=data.rate;
+  const voices=speechSynthesis.getVoices();
+  const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+  if(v)u.voice=v;
+  let started=false;
+  const fail=()=>toast('소리를 재생하지 못했어요. 휴대폰 음량을 확인하거나 Chrome, Safari에서 열어 주세요.');
+  u.onstart=()=>{started=true;toast('');if(id){studied(id);mark(id);}};
+  u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')fail();};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  setTimeout(()=>{if(!started&&!speechSynthesis.speaking&&!speechSynthesis.pending)fail();},2500);
+}
+function showWarn(){
+  const list=[storeOk?'':'이 환경에서는 저장할 수 없어요. 앱을 닫으면 복습장과 기록이 사라져요.'].filter(Boolean);
+  document.getElementById('warn').innerHTML=list.map(t=>`<div class="notice" role="alert">${t}</div>`).join('');
+}
+
+// ---------- 화면 ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(act,arg,label,cls='')=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}">${label}</button>`;
+const isDone=id=>(dayLog()[ITEMS[id].type]).includes(id);
+function mark(id){document.querySelectorAll('[data-act="done"][data-arg="'+id+'"]').forEach(b=>{b.textContent='✓ 공부함';b.classList.add('on');});}
+
+function card(id,extra=''){
+  const x=ITEMS[id];
+  return `<div class="card">
+    <p class="en" lang="en">${esc(x.en)}</p><p class="pron">[${x.pron}]</p><p class="ko">${x.ko}</p>
+    ${x.note?`<p class="note">✏️ ${x.note}</p>`:''}
+    ${x.use?`<p class="sub">💡 ${x.use}</p>`:''}
+    ${x.ex?`<p class="sub">예문: <b lang="en">${esc(x.ex)}</b><br>${x.exKo}</p>`:''}
+    <div class="row">${btn('speak',id,'🔊 발음 듣기','primary')}${x.ex?btn('speakEx',id,'🔊 예문 듣기'):''}
+    ${btn('done',id,isDone(id)?'✓ 공부함':'공부했어요',isDone(id)?'on':'')}
+    ${btn('save',id,data.saved.includes(id)?'★ 저장됨':'☆ 복습장에 저장',data.saved.includes(id)?'on':'')}${extra}</div>
+  </div>`;
+}
+const chips=(names,cur,act)=>`<div class="chips">${names.map(n=>btn(act,n,n,n===cur?'on':'')).join('')}</div>`;
+
+const PER_PAGE=10;
+let wordPage=0, talkPage=0, topic='인사', sit='인사하기', reviewTab='w', quiz=null, confirmReset=false, shownWrong=null;
+
+const MENU=[['today','📅','오늘의 영어','짧은 문장 3개 배우기'],['words','🔤','단어 공부','주제별 단어와 예문 배우기'],['talk','💬','상황별 회화','상황에 맞는 영어 표현 배우기'],['quiz','❓','퀴즈','배운 단어와 문장 확인하기'],['review','⭐','복습장','저장한 단어와 틀린 문제 보기'],['record','📊','학습 기록','공부한 내용 확인하기'],['prefs','⚙️','설정','글자 크기와 음성 속도 조절하기']];
+
+const PRON_TIP='한글 발음은 참고용이에요. 정확한 소리는 🔊로 들어 보세요.';
+// 목록이 10개를 넘을 때만 아래에 이전·다음 버튼을 보여줘요.
+function pager(act,name,page,total){
+  const pages=Math.ceil(total/PER_PAGE);
+  if(pages<2)return '';
+  const nav=(step,label,off)=>`<button type="button" data-act="${act}" data-arg="${step}" ${off?'disabled':''}>${label}</button>`;
+  return `<nav class="pager" aria-label="${name} 페이지">${nav(-1,'← 이전',page===0)}<p aria-live="polite"><b>${page+1} / ${pages}</b><br><small>${page*PER_PAGE+1}~${Math.min(total,(page+1)*PER_PAGE)}번</small></p>${nav(1,'다음 →',page>=pages-1)}</nav>`;
+}
+const VIEWS={
+  start:()=>`<div class="intro"><div class="hello"><div class="sprout" aria-hidden="true">🌱</div><h1>왕초보 영어</h1><p>하루 조금씩,<br>소리 내어 따라 해 보세요</p></div>${btn('begin','','공부 시작하기','primary')}</div>`,
+  home:()=>`<p class="sub">하루 조금씩, 소리 내어 따라 해 보세요.</p><div class="menu home">${MENU.map(m=>btn('go',m[0],`<span aria-hidden="true">${m[1]}</span><div><strong>${m[2]}</strong><small>${m[3]}</small></div>`)).join('')}</div><div class="row" style="margin-top:20px">${btn('exit','','종료')}</div>`,
+  today:()=>{
+    const d=new Date();const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+    const start=(n*3)%DAILY.length;
+    return `<p class="sub">오늘의 문장 3개예요. 날짜가 바뀌면 새 문장이 나와요. (총 ${DAILY.length}개를 돌아가며 보여줘요.)</p>`+[0,1,2].map(i=>card('d'+((start+i)%DAILY.length))).join('');
+  },
+  words:()=>{
+    const ids=topicIds(topic), from=wordPage*PER_PAGE, part=ids.slice(from,from+PER_PAGE);
+    return chips(Object.keys(WORDS),topic,'topic')+`<p class="sub" id="listTop">총 ${ids.length}개 · ${PRON_TIP}</p>`+part.map(id=>card(id)).join('')
+      +pager('wordPage','단어',wordPage,ids.length);
+  },
+  talk:()=>{
+    const conf=TALK[sit];
+    // 문장마다 [묶음 제목, 표시, id]를 순서대로 모은 뒤 10개씩 잘라요.
+    const rows=conf
+      ?conf.groups.flatMap(([title,list])=>list.map(([label,en])=>[title,label,idOf('s',en)])).concat(conf.rest.map(en=>['다른 표현','',idOf('s',en)]))
+      :situationIds(sit).map(id=>['','',id]);
+    const from=talkPage*PER_PAGE, part=rows.slice(from,from+PER_PAGE);
+    const html=part.map(([title,label,id],i)=>{
+      const prev=rows[from+i-1], more=i===0&&prev&&prev[0]===title;
+      const head=title&&(i===0||part[i-1][0]!==title)?`<h2>${title}${more?' (이어서)':''}</h2>`:'';
+      const tag=label||QA[ITEMS[id].en];
+      return head+(tag?`<p class="label">${tag}</p>`:'')+card(id);
+    }).join('');
+    return chips(Object.keys(SITS),sit,'sit')+`<p class="sub" id="listTop">총 ${rows.length}개 · ${PRON_TIP}</p>`+html+pager('talkPage','회화',talkPage,rows.length);
+  },
+  quiz:quizView,
+  review:reviewView,
+  record:recordView,
+  prefs:()=>`<div class="card"><h2 style="margin-top:0">글자 크기</h2><div class="chips">${[[15,'작게'],[17,'보통'],[20,'크게'],[23,'아주 크게']].map(([v,l])=>btn('font',v,l,data.font===v?'on':'')).join('')}</div>
+    <h2>영어 음성 속도</h2><div class="chips">${[[0.5,'아주 느리게'],[0.8,'느리게'],[1,'보통'],[1.2,'빠르게']].map(([v,l])=>btn('rate',v,l,data.rate===v?'on':'')).join('')}</div>
+    <div class="row">${btn('test','','🔊 소리 시험하기','primary')}</div></div>
+    <div class="card"><p class="sub" style="margin:0">복습장, 기록, 설정은 이 기기의 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 사라져요.</p>
+    <div class="row">${confirmReset?btn('reset','','정말 모두 지우기','primary')+btn('cancel','','취소'):btn('ask','','저장한 내용 모두 지우기')}</div></div>`
+};
+
+// ---------- 퀴즈 ----------
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const learnedIds=()=>[...new Set(Object.values(data.log).flatMap(l=>l.s.concat(l.w)).concat(data.saved))].filter(id=>ITEMS[id]);
+const tokens=en=>en.replace(/[.,!?]/g,'').split(' ');
+// please는 앞뒤 어디에나 올 수 있어 순서 문제에서 제외
+const canOrder=x=>x.type==='s'&&tokens(x.en).length>=3&&!/please/i.test(x.en);
+const fits={mean:()=>true,blank:x=>x.type==='s',order:canOrder};
+const KIND={mean:'뜻 고르기',blank:'빈칸 채우기',order:'문장 만들기'};
+
+// 뜻이 비슷한 단어는 서로의 오답 보기로 내지 않아요.
+const ALIKE=[['hello','hi'],['goodbye','bye'],['time','hour'],['Goodbye!','Take care.']];
+const alike=(a,b)=>ALIKE.some(g=>g.includes(a)&&g.includes(b));
+function makeQuestion(kind,id){
+  const x=ITEMS[id];
+  if(kind==='mean'){
+    const pool=[...new Set(Object.values(ITEMS).filter(y=>y.type===x.type&&y.ko!==x.ko&&y.en!==x.en&&!alike(x.en,y.en)).map(y=>y.ko))];
+    return {kind,id,options:shuffle([x.ko,...shuffle(pool).slice(0,3)]),answer:x.ko};
+  }
+  if(kind==='blank') return {kind,id,options:shuffle([x.blank,...x.wrong]),answer:x.blank};
+  const words=tokens(x.en);let mixed=shuffle(words);
+  if(mixed.join(' ')===words.join(' '))mixed=mixed.slice(1).concat(mixed[0]);
+  return {kind,id,mixed,picked:[],answer:words.join(' ')};
+}
+// 퀴즈 범위: 'mine'(배운 것), 'w:단어 주제', 's:회화 상황'
+let quizSet='mine', quizSize=5;
+const situationIds=name=>TALK[name]
+  ?TALK[name].groups.flatMap(g=>g[1].map(x=>x[1])).concat(TALK[name].rest).map(en=>idOf('s',en))
+  :SITS[name].map((_,i)=>'s'+Object.keys(SITS).indexOf(name)+'-'+i);
+const setIds=()=>quizSet==='mine'?Object.keys(ITEMS):quizSet[0]==='w'?topicIds(quizSet.slice(2)):situationIds(quizSet.slice(2));
+const available=kind=>setIds().filter(id=>fits[kind](ITEMS[id]));
+function startQuiz(kind){
+  let pool=available(kind), added=false;
+  if(quizSet==='mine'){
+    const learned=learnedIds().filter(id=>fits[kind](ITEMS[id]));
+    added=learned.length<quizSize;
+    const extra=added?shuffle(pool.filter(id=>!learned.includes(id))).slice(0,quizSize-learned.length):[];
+    pool=learned.concat(extra);
+  }
+  quiz={list:shuffle(pool).slice(0,quizSize).map(id=>makeQuestion(kind,id)),i:0,score:0,done:false,added};
+}
+function quizMenu(){
+  const chip=(key,label)=>btn('quizSet',key,label,quizSet===key?'on':'');
+  const kinds=Object.entries(KIND).map(([k,l])=>{
+    const n=Math.min(quizSize,available(k).length);
+    return n?btn('start',k,`${l} · ${n}문제`,'primary'):'';
+  }).join('');
+  const note=quizSet==='mine'?'공부했거나 저장한 내용에서 내요. 부족하면 기초 예시로 채워요.'
+    :quizSet[0]==='w'?'단어 주제는 뜻 고르기를 풀 수 있어요.'
+    :`이 상황의 문장 ${setIds().length}개에서 내요.`;
+  return `<h2 style="margin-top:0">1. 주제 고르기</h2><div class="chips">${chip('mine','내가 배운 것')}</div>
+    <p class="label">단어</p><div class="chips">${Object.keys(WORDS).map(n=>chip('w:'+n,n)).join('')}</div>
+    <p class="label">상황별 회화</p><div class="chips">${Object.keys(SITS).map(n=>chip('s:'+n,n)).join('')}</div>
+    <h2>2. 문제 수</h2><div class="chips" style="grid-template-columns:repeat(4,1fr)">${[5,10,15,20].map(n=>btn('quizSize',n,n+'개',quizSize===n?'on':'')).join('')}</div>
+    <h2>3. 퀴즈 시작</h2><p class="sub">${note}</p><div class="menu">${kinds}</div>`;
+}
+
+function questionHTML(q){
+  const x=ITEMS[q.id];const answered=q.result!==undefined;
+  let body='';
+  if(q.kind==='mean') body=`<p class="sub">알맞은 뜻을 고르세요.</p><p class="en" lang="en">${esc(x.en)}</p><div class="row">${btn('speak',q.id,'🔊 발음 듣기')}</div>`;
+  if(q.kind==='blank'){
+    const re=new RegExp('\\b'+x.blank+'\\b');
+    body=`<p class="sub">빈칸에 알맞은 단어를 고르세요.</p><p class="en" lang="en">${esc(x.en.replace(re,'_____'))}</p><p class="ko">${x.ko}</p>`;
+  }
+  if(q.kind!=='order') body+=`<div class="opts">${q.options.map((o,i)=>`<button type="button" data-act="choose" data-arg="${i}" ${answered?'disabled':''} class="${answered&&o===q.answer?'ok':answered&&o===q.choice?'no':''}">${answered&&o===q.answer?'✓ ':answered&&o===q.choice?'✗ ':''}${esc(o)}</button>`).join('')}</div>`;
+  else {
+    body=`<p class="sub">단어를 순서대로 눌러 문장을 만드세요.<br>잘못 골랐다면 답안 칸의 단어를 다시 누르세요.</p><p class="ko">${x.ko}</p>
+    <div class="words answer" aria-label="내가 만든 문장">${q.picked.map((w,n)=>`<button type="button" data-act="unpick" data-arg="${n}" ${answered?'disabled':''} lang="en">${esc(q.mixed[w])}</button>`).join('')}</div>
+    <div class="words">${q.mixed.map((w,i)=>q.picked.includes(i)?'':`<button type="button" data-act="pick" data-arg="${i}" ${answered?'disabled':''} lang="en">${esc(w)}</button>`).join('')}</div>
+    ${answered?'':`<div class="row"><button type="button" class="primary" data-act="check" data-arg="" ${q.picked.length===q.mixed.length?'':'disabled'}>정답 확인</button></div>`}`;
+  }
+  let result='';
+  if(answered){
+    const why=q.kind==='mean'?(x.type==='w'?`예문: ${esc(x.ex)} (${x.exKo})`:x.why):x.why;
+    result=`<div class="card" role="status"><p class="ko"><b>${q.result?'⭕ 정답이에요!':'❌ 아쉬워요.'}</b></p><p>정답: <b>${esc(q.kind==='order'?x.en:q.answer)}</b></p><p class="sub"><span lang="en">${esc(x.en)}</span> [${x.pron}] → ${x.ko}<br>${why}</p>${q.result?'':'<p class="sub">틀린 문제를 복습장에 저장했어요.</p>'}<div class="row">${btn('speak',q.id,'🔊 정답 듣기')}</div></div>`;
+  }
+  return `<div class="card">${body}</div>${result}`;
+}
+function quizView(){
+  if(!quiz) return quizMenu();
+  if(quiz.done) return `<div class="card"><p class="en">${quiz.list.length}문제 중 ${quiz.score}개 정답!</p><div class="row">${btn('quizHome','','다른 퀴즈 풀기','primary')}${btn('go','review','복습장 보기')}</div></div>`;
+  const q=quiz.list[quiz.i];
+  return `<p class="sub">${KIND[q.kind]} · ${quiz.i+1} / ${quiz.list.length}${quiz.added?' · 기초 예시 포함':''}</p>${questionHTML(q)}
+  <div class="row">${q.result!==undefined?btn('next','',quiz.i+1<quiz.list.length?'다음 문제':'결과 보기','primary'):''}${btn('quizHome','','퀴즈 그만하기')}</div>`;
+}
+function grade(q,ok){
+  q.result=ok;
+  const l=dayLog();l.q++;if(ok)l.c++;
+  if(!ok) data.wrong[q.kind+':'+q.id]={kind:q.kind,id:q.id};
+  if(quiz&&!shownWrong&&ok)quiz.score++;
+  save();
+}
+
+// ---------- 복습장 ----------
+function reviewView(){
+  if(shownWrong) return `<p class="sub">틀린 문제 다시 풀기</p>${questionHTML(shownWrong)}<div class="row">${shownWrong.result?btn('delWrong',shownWrong.kind+':'+shownWrong.id,'이 문제 삭제','primary'):''}${btn('back','','목록으로')}</div>`;
+  const words=data.saved.filter(id=>ITEMS[id]&&ITEMS[id].type==='w');
+  const sents=data.saved.filter(id=>ITEMS[id]&&ITEMS[id].type==='s');
+  const wrong=Object.entries(data.wrong).filter(([,w])=>ITEMS[w.id]);
+  const tabs=`<div class="chips" style="grid-template-columns:repeat(3,1fr)">${[['w','단어',words.length],['s','문장',sents.length],['q','틀린 문제',wrong.length]].map(([k,l,n])=>btn('tab',k,`${l}<br>${n}`,reviewTab===k?'on':'')).join('')}</div>`;
+  if(reviewTab==='q') return tabs+(wrong.map(([key,w])=>`<div class="card"><p class="sub">${KIND[w.kind]}</p><p class="ko"><b>${w.kind==='mean'?esc(ITEMS[w.id].en):ITEMS[w.id].ko}</b></p><div class="row">${btn('retry',key,'다시 풀기','primary')}${btn('delWrong',key,'🗑 삭제')}</div></div>`).join('')||'<div class="card">틀린 문제가 없어요. 퀴즈에서 틀리면 여기에 모여요.</div>');
+  const list=reviewTab==='w'?words:sents;
+  return tabs+(list.map(id=>card(id,btn('quizOne',id,'✏️ 문제 풀기'))).join('')||'<div class="card">저장한 항목이 없어요. 공부하다가 "☆ 복습장에 저장"을 눌러 보세요.</div>')+(list.length?'<p class="sub">지우려면 "★ 저장됨"을 누르세요.</p>':'');
+}
+
+// ---------- 학습 기록 ----------
+function recordView(){
+  const l=data.log[today()]||{s:[],w:[],q:0,c:0};
+  const list=(title,ids)=>`<div class="card"><h2 style="margin-top:0">${title}</h2>${ids.length?'<ul>'+ids.filter(id=>ITEMS[id]).map(id=>`<li><b lang="en">${esc(ITEMS[id].en)}</b> · ${ITEMS[id].ko}</li>`).join('')+'</ul>':'<p class="sub">아직 없어요.</p>'}</div>`;
+  const past=Object.keys(data.log).filter(d=>d!==today()).sort().reverse().slice(0,7);
+  return `<p class="sub">오늘 (${today()})</p><div class="stats"><div><b>${l.s.length}</b>문장</div><div><b>${l.w.length}</b>단어</div><div><b>${l.q}</b>푼 문제</div></div>
+  <p class="sub">맞힌 문제 ${l.c}개${l.q?` (정답률 ${Math.round(l.c/l.q*100)}%)`:''}<br>"공부했어요"를 누르거나 발음을 들으면 기록돼요.</p>
+  ${list('오늘 공부한 문장',l.s)}${list('오늘 공부한 단어',l.w)}
+  ${past.length?`<div class="card"><h2 style="margin-top:0">지난 기록</h2><ul>${past.map(d=>{const p=data.log[d];return `<li>${d}: 문장 ${p.s.length} · 단어 ${p.w.length} · 문제 ${p.q}</li>`}).join('')}</ul></div>`:''}`;
+}
+
+// ---------- 동작 ----------
+const route=()=>{const h=location.hash.slice(1);return VIEWS[h]&&h!=='start'?h:'home';};
+// 앱을 열 때는 항상 표지 화면부터 보여줘요.
+let page='start';
+function render(){
+  document.documentElement.style.fontSize=data.font+'px';
+  document.body.classList.toggle('starting',page==='start');
+  $('head').hidden=page==='start';
+  const m=MENU.find(m=>m[0]===page);
+  $('head').innerHTML=page==='start'?'':m?`${btn('prev','','<span aria-hidden="true">←</span> 뒤로','backbtn')}<h1>${m[2]}</h1>`:'<h1>🌱 왕초보 영어</h1>';
+  $('view').innerHTML=VIEWS[page]();
+  showWarn();
+}
+// 지나온 화면을 기억해 '뒤로'를 누르면 바로 이전 화면으로 가요.
+let trail=[];
+function goBack(){
+  if(shownWrong){shownWrong=null;render();}
+  else if(page==='quiz'&&quiz){quiz=null;render();}
+  else{show(trail.pop()||'home');return;}
+  window.scrollTo(0,0);
+}
+function go(p){
+  if(p==='quiz')quiz=null;
+  if(p==='home')trail=[];else if(p!==page)trail.push(page);
+  show(p);
+}
+function show(p){page=p;shownWrong=null;confirmReset=false;try{location.hash=p;}catch(e){}render();window.scrollTo(0,0);}
+addEventListener('hashchange',()=>{if(page!=='start'&&route()!==page){const next=route();if(trail[trail.length-1]===next)trail.pop();else trail.push(page);page=next;shownWrong=null;quiz=null;render();}});
+
+const current=()=>shownWrong||quiz.list[quiz.i];
+const ACTIONS={
+  prev:goBack,
+  exit:()=>{page='start';render();window.scrollTo(0,0);},
+  begin:()=>go('home'),
+  go, speak:id=>speak(ITEMS[id].en,id), speakEx:id=>speak(ITEMS[id].ex,id),
+  done:id=>{studied(id);mark(id);},
+  save:id=>{const i=data.saved.indexOf(id);if(i<0)data.saved.push(id);else data.saved.splice(i,1);save();render();},
+  topic:n=>{if(n!==topic){topic=n;wordPage=0;}render();},
+  wordPage:step=>{wordPage+=Number(step);render();$('listTop').scrollIntoView();}, sit:n=>{if(n!==sit){sit=n;talkPage=0;}render();},
+  talkPage:step=>{talkPage+=Number(step);render();$('listTop').scrollIntoView();},
+  start:k=>{startQuiz(k);render();window.scrollTo(0,0);},
+  quizSet:k=>{quizSet=k;render();}, quizSize:n=>{quizSize=Number(n);render();},
+  choose:i=>{const q=current();if(q.result!==undefined)return;q.choice=q.options[i];grade(q,q.choice===q.answer);render();},
+  pick:i=>{current().picked.push(Number(i));render();},
+  unpick:n=>{current().picked.splice(Number(n),1);render();},
+  check:()=>{const q=current();if(q.result!==undefined)return;grade(q,q.picked.map(i=>q.mixed[i]).join(' ')===q.answer);render();},
+  next:()=>{if(quiz.i+1<quiz.list.length)quiz.i++;else quiz.done=true;render();window.scrollTo(0,0);},
+  quizHome:()=>{quiz=null;render();},
+  tab:k=>{reviewTab=k;render();},
+  retry:key=>{const w=data.wrong[key];shownWrong=makeQuestion(w.kind,w.id);render();window.scrollTo(0,0);},
+  quizOne:id=>{shownWrong=makeQuestion('mean',id);render();window.scrollTo(0,0);},
+  back:()=>{shownWrong=null;render();},
+  delWrong:key=>{delete data.wrong[key];shownWrong=null;save();render();},
+  font:v=>{data.font=Number(v);save();render();},
+  rate:v=>{data.rate=Number(v);save();render();},
+  test:()=>speak('Hello! Nice to meet you.'),
+  ask:()=>{confirmReset=true;render();}, cancel:()=>{confirmReset=false;render();},
+  reset:()=>{data={saved:[],wrong:{},log:{},font:17,rate:0.8};confirmReset=false;save();render();}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)ACTIONS[b.dataset.act](b.dataset.arg);});
+if(canSpeak)speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
