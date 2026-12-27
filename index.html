@@ -891,7 +891,22 @@ const ACTIONS={
   ask:()=>{confirmReset=true;render();}, cancel:()=>{confirmReset=false;render();},
   reset:()=>{data={saved:[],wrong:{},log:{},font:17,rate:0.8};confirmReset=false;save();render();}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)ACTIONS[b.dataset.act](b.dataset.arg);});
+// 표지의 시작 버튼, 메뉴 버튼, 화면 안의 주제 버튼을 누를 때 나는 짧은 '딩동' 효과음 (파일 없이 만들어요).
+let audioCtx;
+function chime(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    audioCtx=audioCtx||new AC();
+    if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});
+    [[660,0],[880,0.09]].forEach(([freq,delay])=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+delay;
+      o.type='sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.18);
+    });
+  }catch(e){} // 소리를 낼 수 없어도 버튼은 그대로 동작해요.
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled){if(['begin','topic','sit','quizSet','tab'].includes(b.dataset.act)||b.closest('.menu.home'))chime();ACTIONS[b.dataset.act](b.dataset.arg);}});
 // 창 바깥을 누르거나 Esc를 누르면 닫혀요.
 $('pop').addEventListener('click',e=>{if(e.target===$('pop'))closePop();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
