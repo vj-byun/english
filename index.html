@@ -76,6 +76,14 @@
   .pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:16px}
   .pager button{white-space:nowrap;padding:10px 6px}
   .pager p{margin:0;text-align:center;min-width:4.5em;line-height:1.35}
+  .en.tap{line-height:1.8}
+  .en.tap button.w{display:inline;width:auto;min-height:0;min-width:0;margin:0;padding:3px 2px;border:0;text-decoration:underline dotted var(--main) 2px;text-underline-offset:5px;border-radius:4px;background:transparent;color:inherit;font:inherit;line-height:inherit;vertical-align:baseline}
+  .en.tap button.w:active{background:var(--soft)}
+  #pop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,30,30,.45)}
+  #pop[hidden]{display:none}
+  .sheet{width:100%;max-width:360px;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:18px;border-radius:18px;background:#fff}
+  .sheet .en{margin-top:0}
+  #toast{z-index:30}
 </style>
 </head>
 <body>
@@ -84,6 +92,7 @@
   <div id="warn"></div>
   <div id="view"></div>
 </main>
+<div id="pop" hidden></div>
 <div id="toast" role="alert" hidden></div>
 <script>
 'use strict';
@@ -119,7 +128,37 @@ const SITS = {
   ['Long time no see.','롱 타임 노우 씨','오랜만이에요.','오랫동안 못 본 사람을 만났을 때 써요.','time',['room','name','bag'],'long time은 "오랜 시간"이에요.'],
   ['Where are you from?','웨어 아 유 프럼','어디에서 오셨어요?','상대의 출신을 물을 때 써요.','from',['at','on','of'],'Where ~ from은 출신을 물어요.'],
   ['Have a nice weekend.','해브 어 나이스 위켄드','좋은 주말 보내세요.','금요일에 헤어질 때 써요.','weekend',['morning','lunch','night'],'weekend는 "주말"이에요.'],
-  ['Take care.','테이크 케어','조심히 가세요.','헤어지며 상대를 챙기는 말이에요.','care',['bus','taxi','map'],'Take care는 "잘 지내요, 조심해요"예요.']],
+  ['Take care.','테이크 케어','조심히 가세요.','헤어지며 상대를 챙기는 말이에요.','care',['bus','taxi','map'],'Take care는 "잘 지내요, 조심해요"예요.'],
+  ['How have you been?','하우 해브 유 빈','그동안 어떻게 지냈어요?','오랜만에 만나 안부를 물어요.','been',['on','great','wake'],'been의 뜻: 지내다(be의 과거분사)'],
+  ['I have been well.','아이 해브 빈 웰','잘 지냈어요.','안부에 대답해요.','well',['off','vacation','spicy'],'well의 뜻: 잘'],
+  ['How is your family?','하우 이즈 유어 패밀리','가족은 잘 지내요?','상대의 가족 안부를 물어요.','family',['that','reservation','sleep'],'family의 뜻: 가족'],
+  ['They are all good.','데이 아 올 굿','다들 잘 지내요.','가족 안부에 대답해요.','all',['know','talk','phone'],'all의 뜻: 모두'],
+  ['How was your weekend?','하우 워즈 유어 위켄드','주말 잘 보냈어요?','월요일에 만나 물어요.','weekend',['water','love','plenty'],'weekend의 뜻: 주말'],
+  ['It was fun.','잇 워즈 펀','재미있었어요.','지난 일이 어땠는지 대답해요.','fun',['fee','share','elevator'],'fun의 뜻: 재미'],
+  ['How old are you?','하우 올드 아 유','몇 살이에요?','친해진 뒤에 나이를 물어요.','old',['Friday','Separate','passport'],'old의 뜻: 나이가 ~인'],
+  ['I am twenty years old.','아이 앰 트웬티 이어즈 올드','저는 스무 살이에요.','나이를 말해요.','years',['spicy','write','pork'],'years의 뜻: 살, 해'],
+  ['What do you do?','왓 두 유 두','무슨 일을 하세요?','직업을 물을 때 써요.','What',['fee','way','salty'],'What의 뜻: 무엇'],
+  ['I work at a bank.','아이 워크 앳 어 뱅크','저는 은행에서 일해요.','직장을 말해요.','work',['nice','send','between'],'work의 뜻: 일하다'],
+  ['Where do you live?','웨어 두 유 리브','어디에 사세요?','사는 곳을 물어요.','live',['towels','there','vacation'],'live의 뜻: 살다'],
+  ['I live in Seoul.','아이 리브 인 서울','저는 서울에 살아요.','사는 곳을 대답해요.','Seoul',['wonderful','vacation','plans'],'Seoul의 뜻: 서울'],
+  ['Do you speak English?','두 유 스피크 잉글리시','영어 할 줄 아세요?','상대가 영어를 하는지 물어요.','English',['sleepy','know','blood'],'English의 뜻: 영어'],
+  ['Just a little.','저스트 어 리틀','조금밖에 못 해요.','겸손하게 대답해요.','little',['voice','map','did'],'little의 뜻: 조금'],
+  ['How is it going?','하우 이즈 잇 고잉','잘 지내?','친한 사이의 가벼운 안부예요.','going',['last','side','Window'],'going의 뜻: 되어 가는'],
+  ['Pretty good.','프리티 굿','꽤 잘 지내.','가벼운 안부에 대답해요.','Pretty',['key','photos','green'],'Pretty의 뜻: 꽤'],
+  ['Please call me Jin.','플리즈 콜 미 진','진이라고 불러 주세요.','불리고 싶은 이름을 말해요.','call',['need','instead','vacation'],'call의 뜻: 부르다'],
+  ['This is my friend.','디스 이즈 마이 프렌드','이쪽은 제 친구예요.','친구를 소개할 때 써요.','friend',['any','peanuts','got'],'friend의 뜻: 친구'],
+  ['I have heard about you.','아이 해브 허드 어바웃 유','말씀 많이 들었어요.','처음 만난 사람에게 해요.','heard',['tired','treat','no'],'heard의 뜻: 들었다'],
+  ['It was nice talking with you.','잇 워즈 나이스 토킹 위드 유','이야기 즐거웠어요.','대화를 마칠 때 써요.','talking',['great','delayed','later'],'talking의 뜻: 이야기하기'],
+  ['I am glad to be here.','아이 앰 글래드 투 비 히어','여기 오게 되어 기뻐요.','초대받은 자리에서 말해요.','glad',['hear','vacation','Window'],'glad의 뜻: 기쁜'],
+  ['Welcome to my home.','웰컴 투 마이 홈','우리 집에 잘 오셨어요.','손님을 맞을 때 써요.','home',['floor','stay','wrap'],'home의 뜻: 집'],
+  ['Thanks for inviting me.','땡스 포 인바이팅 미','초대해 줘서 고마워요.','초대받았을 때 말해요.','inviting',['along','that','refill'],'inviting의 뜻: 초대하기'],
+  ['Make yourself at home.','메이크 유어셀프 앳 홈','편하게 있으세요.','손님에게 해요.','yourself',['got','door','prescription'],'yourself의 뜻: 당신 자신'],
+  ['I have to go now.','아이 해브 투 고우 나우','이제 가야 해요.','자리를 뜰 때 말해요.','go',['almost','money','wonderful'],'go의 뜻: 가다'],
+  ['Say hello to your mom.','쎄이 헬로우 투 유어 맘','어머니께 안부 전해 주세요.','헤어질 때 안부를 전해요.','mom',['working','thanks','traffic'],'mom의 뜻: 엄마'],
+  ['I miss you.','아이 미스 유','보고 싶어요.','그리운 사람에게 해요.','miss',['any','make','think'],'miss의 뜻: 그리워하다'],
+  ['Keep in touch.','킵 인 터치','연락하고 지내요.','오래 헤어질 때 써요.','touch',['coffee','side','trip'],'touch의 뜻: 연락, 접촉'],
+  ['Happy holidays!','해피 할러데이즈','즐거운 연휴 보내세요!','명절이나 연말에 해요.','holidays',['money','When','line'],'holidays의 뜻: 연휴'],
+  ['Congratulations to you both.','컨그래츌레이션즈 투 유 보우쓰','두 분 모두 축하해요.','두 사람을 축하할 때 써요.','both',['moment','wonderful','treat'],'both의 뜻: 둘 다']],
  '식당에서 주문하기':[
   ["I'd like a coffee, please.",'아이드 라이크 어 커피 플리즈','커피 한 잔 주세요.','음료를 주문할 때 써요.','coffee',['juice','water','tea'],"I'd like는 \"~로 할게요\"라는 공손한 말이에요."],
   ['Can I see the menu?','캔 아이 씨 더 메뉴','메뉴판 좀 볼 수 있을까요?','메뉴판을 달라고 할 때 써요.','menu',['bill','table','door'],'menu는 "메뉴판"이에요.'],
@@ -140,7 +179,37 @@ const SITS = {
   ['Can I get more napkins?','캔 아이 겟 모어 냅킨즈','냅킨 좀 더 주시겠어요?','냅킨이 더 필요할 때 써요.','napkins',['passports','hotels','trains'],'more는 "더 많은"이에요.'],
   ['Can I pay by card?','캔 아이 페이 바이 카드','카드로 계산해도 되나요?','계산 방법을 물을 때 써요.','card',['fork','soup','door'],'pay by card는 "카드로 내다"예요.'],
   ['I am full.','아이 앰 풀','배불러요.','더 먹지 못할 때 말해요.','full',['lost','late','closed'],'full은 "배부른"이에요.'],
-  ['This is not my order.','디스 이즈 낫 마이 오더','이건 제가 주문한 게 아니에요.','다른 음식이 나왔을 때 써요.','order',['name','room','passport'],'my order는 "내가 주문한 것"이에요.']],
+  ['This is not my order.','디스 이즈 낫 마이 오더','이건 제가 주문한 게 아니에요.','다른 음식이 나왔을 때 써요.','order',['name','room','passport'],'my order는 "내가 주문한 것"이에요.'],
+  ['How many people?','하우 메니 피플','몇 분이세요?','식당 입구에서 들어요.','people',['When','here','can'],'people의 뜻: 사람들'],
+  ['Three people, please.','쓰리 피플 플리즈','세 명이에요.','인원을 대답해요.','Three',['missed','works','waiting'],'Three의 뜻: 셋'],
+  ['Do you have a reservation?','두 유 해브 어 레저베이션','예약하셨나요?','식당에서 물어봐요.','reservation',['bring','medium','write'],'reservation의 뜻: 예약'],
+  ['Yes, under Kim.','예스 언더 김','네, 김으로 했어요.','예약한 이름을 말해요.','under',['trip','working','there'],'under의 뜻: ~의 이름으로'],
+  ['Anything to drink?','에니씽 투 드링크','마실 것은요?','음료 주문을 받을 때 들어요.','drink',['small','ankle','exit'],'drink의 뜻: 마시다'],
+  ['Just water for me.','저스트 워터 포 미','저는 물만 주세요.','음료를 대답해요.','water',['fun','late','larger'],'water의 뜻: 물'],
+  ['How would you like your steak?','하우 우드 유 라이크 유어 스테이크','스테이크는 어떻게 구워 드릴까요?','굽기 정도를 물어요.','steak',['work','pay','week'],'steak의 뜻: 스테이크'],
+  ['Well done, please.','웰 던 플리즈','바짝 익혀 주세요.','굽기를 대답해요.','done',['address','map','baggage'],'done의 뜻: 익은'],
+  ['Is everything okay?','이즈 에브리씽 오케이','괜찮으신가요?','식사 중에 점원이 물어요.','everything',['password','bandages','What'],'everything의 뜻: 모든 것'],
+  ['Yes, it is great.','예스 잇 이즈 그레이트','네, 아주 좋아요.','만족한다고 대답해요.','great',['ten','he','tax'],'great의 뜻: 아주 좋은'],
+  ['Would you like dessert?','우드 유 라이크 디저트','디저트 드시겠어요?','식사 뒤에 물어봐요.','dessert',['he','towels','works'],'dessert의 뜻: 후식'],
+  ['No, thanks. I am fine.','노우 땡스 아이 앰 파인','아니요, 괜찮아요.','정중히 거절해요.','thanks',['time','fun','small'],'thanks의 뜻: 고마워요'],
+  ['Excuse me, waiter.','익스큐즈 미 웨이터','저기요.','점원을 부를 때 써요.','waiter',['front','glad','look'],'waiter의 뜻: 종업원'],
+  ['I will have the same.','아이 윌 해브 더 쎄임','같은 걸로 할게요.','일행과 같은 것을 시켜요.','same',['can','live','really'],'same의 뜻: 같은'],
+  ['Can I have a clean fork?','캔 아이 해브 어 클린 포크','깨끗한 포크 주시겠어요?','포크를 바꿔 달라고 해요.','clean',['hear','open','passport'],'clean의 뜻: 깨끗한'],
+  ['This soup is cold.','디스 수프 이즈 콜드','이 수프가 식었어요.','음식에 문제가 있을 때 말해요.','cold',['building','can','traffic'],'cold의 뜻: 차가운'],
+  ['It is too salty.','잇 이즈 투 쏠티','너무 짜요.','간이 셀 때 말해요.','salty',['way','broken','plans'],'salty의 뜻: 짠'],
+  ['Not too spicy, please.','낫 투 스파이시 플리즈','너무 맵지 않게 해 주세요.','맵기를 부탁해요.','spicy',['door','Window','moment'],'spicy의 뜻: 매운'],
+  ['Can you bring some salt?','캔 유 브링 썸 쏠트','소금 좀 가져다주시겠어요?','양념을 부탁해요.','salt',['hour','ten','working'],'salt의 뜻: 소금'],
+  ['I am allergic to peanuts.','아이 앰 얼러직 투 피넛츠','저는 땅콩 알레르기가 있어요.','주문 전에 꼭 알려요.','peanuts',['old','Sure','tax'],'peanuts의 뜻: 땅콩'],
+  ['Does it have meat?','더즈 잇 해브 밋','고기가 들어 있나요?','재료를 확인해요.','meat',['visiting','along','sick'],'meat의 뜻: 고기'],
+  ['I don\'t eat pork.','아이 돈트 잇 포크','저는 돼지고기를 안 먹어요.','못 먹는 음식을 말해요.','pork',['bandages','weekend','delayed'],'pork의 뜻: 돼지고기'],
+  ['Can we share this?','캔 위 셰어 디스','이거 나눠 먹어도 될까요?','함께 먹을 때 물어요.','share',['two','cashier','think'],'share의 뜻: 나누다'],
+  ['I am still deciding.','아이 앰 스틸 디싸이딩','아직 고르는 중이에요.','주문을 더 미룰 때 말해요.','still',['live','hotel','okay'],'still의 뜻: 아직'],
+  ['Can I get a refill?','캔 아이 겟 어 리필','리필해 주시겠어요?','음료를 더 달라고 해요.','refill',['busy','live','write'],'refill의 뜻: 다시 채움'],
+  ['Can you wrap this up?','캔 유 랩 디스 업','이거 포장해 주시겠어요?','남은 음식을 싸 갈 때 써요.','wrap',['missed','hour','make'],'wrap의 뜻: 싸다'],
+  ['Separate checks, please.','쎄퍼럿 첵스 플리즈','따로 계산해 주세요.','각자 낼 때 말해요.','Separate',['nose','look','repeat'],'Separate의 뜻: 따로따로의'],
+  ['It is my treat.','잇 이즈 마이 트릿','제가 살게요.','내가 계산하겠다고 해요.','treat',['Park','write','lunch'],'treat의 뜻: 한턱'],
+  ['Keep the change.','킵 더 체인지','잔돈은 가지세요.','팁을 줄 때 써요.','change',['did','two','towels'],'change의 뜻: 잔돈'],
+  ['The food was wonderful.','더 푸드 워즈 원더풀','음식이 훌륭했어요.','나오면서 칭찬해요.','wonderful',['yourself','almost','see'],'wonderful의 뜻: 훌륭한']],
  '쇼핑하기':[
   ['How much is this?','하우 머치 이즈 디스','이거 얼마예요?','가격을 물을 때 써요.','much',['many','old','long'],'가격은 How much로 물어요.'],
   ['I am just looking.','아이 앰 저스트 루킹','그냥 둘러보는 중이에요.','점원이 도와줄지 물을 때 대답해요.','looking',['eating','running','sleeping'],'just looking은 "그냥 보는 중"이에요.'],
@@ -161,7 +230,37 @@ const SITS = {
   ['Do you take cash?','두 유 테이크 캐시','현금도 받나요?','현금으로 내기 전에 물어요.','cash',['rain','noon','sleep'],'cash는 "현금"이에요.'],
   ['What time do you close?','왓 타임 두 유 클로즈','몇 시에 문 닫아요?','가게 마감 시간을 물을 때 써요.','close',['spoon','happy','apple'],'close는 "닫다"예요.'],
   ['We close at nine.','위 클로즈 앳 나인','9시에 닫아요.','마감 시간을 대답할 때 들어요.','nine',['black','bag','cash'],'at 뒤에 시각을 말해요.'],
-  ['It fits well.','잇 핏츠 웰','잘 맞아요.','옷 크기가 딱 맞을 때 말해요.','fits',['eats','sleeps','drinks'],'fit은 "크기가 맞다"예요.']],
+  ['It fits well.','잇 핏츠 웰','잘 맞아요.','옷 크기가 딱 맞을 때 말해요.','fits',['eats','sleeps','drinks'],'fit은 "크기가 맞다"예요.'],
+  ['May I help you?','메이 아이 헬프 유','도와드릴까요?','가게에서 점원이 물어요.','help',['Since','meat','key'],'help의 뜻: 돕다'],
+  ['I am looking for shoes.','아이 앰 루킹 포 슈즈','신발을 찾고 있어요.','찾는 물건을 말해요.','shoes',['home','lost','coffee'],'shoes의 뜻: 신발'],
+  ['What size do you wear?','왓 싸이즈 두 유 웨어','어떤 사이즈 입으세요?','점원이 치수를 물어요.','size',['well','information','did'],'size의 뜻: 치수'],
+  ['I wear a medium.','아이 웨어 어 미디엄','저는 중간 사이즈를 입어요.','치수를 대답해요.','medium',['works','family','tired'],'medium의 뜻: 중간'],
+  ['How does it look?','하우 더즈 잇 룩','어때 보여요?','입어 보고 물어요.','look',['hear','Who','need'],'look의 뜻: 보이다'],
+  ['It looks great on you.','잇 룩스 그레이트 온 유','정말 잘 어울려요.','칭찬하며 대답해요.','looks',['lunch','Who','wonderful'],'looks의 뜻: 보이다'],
+  ['Would you like a receipt?','우드 유 라이크 어 리씻','영수증 드릴까요?','계산할 때 들어요.','receipt',['five','bring','fee'],'receipt의 뜻: 영수증'],
+  ['Yes, please give me one.','예스 플리즈 기브 미 원','네, 하나 주세요.','영수증을 달라고 해요.','give',['thanks','works','make'],'give의 뜻: 주다'],
+  ['How would you like to pay?','하우 우드 유 라이크 투 페이','어떻게 계산하시겠어요?','결제 방법을 물어요.','pay',['dessert','plans','under'],'pay의 뜻: 지불하다'],
+  ['With my credit card.','위드 마이 크레딧 카드','신용카드로 할게요.','결제 방법을 대답해요.','credit',['prescription','heard','under'],'credit의 뜻: 신용'],
+  ['I like this color.','아이 라이크 디스 컬러','이 색이 마음에 들어요.','색을 고를 때 말해요.','color',['Sorry','movie','stay'],'color의 뜻: 색'],
+  ['It is too small.','잇 이즈 투 스몰','너무 작아요.','치수가 안 맞을 때 말해요.','small',['elevator','pick','forward'],'small의 뜻: 작은'],
+  ['Do you have a larger one?','두 유 해브 어 라저 원','더 큰 것 있어요?','큰 치수를 찾아요.','larger',['floor','really','worry'],'larger의 뜻: 더 큰'],
+  ['Can I see that one?','캔 아이 씨 댓 원','저것 좀 볼 수 있을까요?','물건을 보여 달라고 해요.','see',['When','love','Park'],'see의 뜻: 보다'],
+  ['Where can I find socks?','웨어 캔 아이 파인드 싹스','양말은 어디에 있어요?','물건 위치를 물어요.','socks',['sick','movie','course'],'socks의 뜻: 양말'],
+  ['Do you have a new one?','두 유 해브 어 뉴 원','새것 있어요?','새 상품을 달라고 해요.','new',['movie','painkillers','worry'],'new의 뜻: 새로운'],
+  ['This is broken.','디스 이즈 브로우큰','이거 고장 났어요.','불량품을 알려요.','broken',['rest','out','Three'],'broken의 뜻: 고장 난'],
+  ['It has a stain.','잇 해즈 어 스테인','얼룩이 있어요.','옷의 문제를 말해요.','stain',['still','refill','late'],'stain의 뜻: 얼룩'],
+  ['How much are these?','하우 머치 아 디즈','이것들은 얼마예요?','여러 개의 값을 물어요.','these',['still','next','out'],'these의 뜻: 이것들'],
+  ['That is a good price.','댓 이즈 어 굿 프라이스','가격이 괜찮네요.','값이 마음에 들 때 말해요.','price',['coffee','Seoul','talk'],'price의 뜻: 가격'],
+  ['Do you have anything cheaper?','두 유 해브 에니씽 치퍼','더 싼 것 있어요?','저렴한 것을 찾아요.','cheaper',['Who','ten','same'],'cheaper의 뜻: 더 싼'],
+  ['Is there a tax refund?','이즈 데어 어 택스 리펀드','세금 환급이 되나요?','여행 중 쇼핑할 때 물어요.','tax',['try','talk','everything'],'tax의 뜻: 세금'],
+  ['Can you gift wrap it?','캔 유 기프트 랩 잇','선물 포장해 주시겠어요?','선물용 포장을 부탁해요.','wrap',['money','Three','sleep'],'wrap의 뜻: 포장하다'],
+  ['I will think about it.','아이 윌 씽크 어바웃 잇','생각해 볼게요.','바로 사지 않을 때 말해요.','think',['done','cold','nice'],'think의 뜻: 생각하다'],
+  ['I want two of these.','아이 원트 투 오브 디즈','이거 두 개 주세요.','수량을 말해요.','two',['home','knee','meeting'],'two의 뜻: 둘'],
+  ['Is this the last one?','이즈 디스 더 라스트 원','이게 마지막 하나예요?','재고를 물어요.','last',['hotel','five','salty'],'last의 뜻: 마지막'],
+  ['It is sold out.','잇 이즈 쏠드 아웃','다 팔렸어요.','물건이 없다고 할 때 들어요.','sold',['moment','eyes','green'],'sold의 뜻: 팔린'],
+  ['When do you open?','웬 두 유 오픈','언제 문 열어요?','여는 시간을 물어요.','open',['share','number','water'],'open의 뜻: 열다'],
+  ['Where is the cashier?','웨어 이즈 더 캐쉬어','계산대가 어디예요?','계산할 곳을 찾아요.','cashier',['here','share','sleep'],'cashier의 뜻: 계산원'],
+  ['Here is your change.','히어 이즈 유어 체인지','거스름돈 여기 있어요.','계산 뒤에 들어요.','change',['inviting','lunch','text'],'change의 뜻: 거스름돈']],
  '길 묻기':[
   ['Excuse me.','익스큐즈 미','실례합니다.','모르는 사람에게 말을 걸 때 써요.','Excuse',['Thank','Call','Follow'],'Excuse me는 말을 걸기 전에 해요.'],
   ['Where is the station?','웨어 이즈 더 스테이션','역이 어디예요?','역의 위치를 물을 때 써요.','station',['bank','hotel','park'],'station은 "역"이에요.'],
@@ -182,7 +281,37 @@ const SITS = {
   ['Where is the bus stop?','웨어 이즈 더 버스 스탑','버스 정류장이 어디예요?','버스 타는 곳을 물을 때 써요.','stop',['soup','egg','milk'],'bus stop은 "버스 정류장"이에요.'],
   ['Can you show me on the map?','캔 유 쇼우 미 온 더 맵','지도에서 보여 주실래요?','말로 이해하기 어려울 때 써요.','map',['soup','egg','milk'],'show는 "보여 주다"예요.'],
   ['Go two blocks.','고우 투 블록스','두 블록 가세요.','얼마나 갈지 안내할 때 들어요.','blocks',['apples','eggs','spoons'],'block은 길과 길 사이의 구역이에요.'],
-  ['It is on your left.','잇 이즈 온 유어 레프트','왼편에 있어요.','목적지가 어느 쪽인지 알려 줄 때 들어요.','left',['soup','happy','late'],'on your left는 "당신의 왼쪽에"예요.']],
+  ['It is on your left.','잇 이즈 온 유어 레프트','왼편에 있어요.','목적지가 어느 쪽인지 알려 줄 때 들어요.','left',['soup','happy','late'],'on your left는 "당신의 왼쪽에"예요.'],
+  ['Excuse me, where am I?','익스큐즈 미 웨어 앰 아이','실례지만 여기가 어디예요?','길을 잃었을 때 물어요.','where',['no','hear','door'],'where의 뜻: 어디'],
+  ['You are on Main Street.','유 아 온 메인 스트리트','메인 거리에 계세요.','현재 위치를 알려 줘요.','Street',['stain','cold','ankle'],'Street의 뜻: 거리'],
+  ['Which way is the park?','위치 웨이 이즈 더 파크','공원은 어느 쪽이에요?','방향을 물어요.','way',['larger','later','Window'],'way의 뜻: 쪽, 길'],
+  ['It is that way.','잇 이즈 댓 웨이','저쪽이에요.','손으로 가리키며 알려 줘요.','that',['both','credit','been'],'that의 뜻: 저'],
+  ['Can I walk there?','캔 아이 워크 데어','거기까지 걸어갈 수 있어요?','걸어갈 거리인지 물어요.','walk',['moment','new','times'],'walk의 뜻: 걷다'],
+  ['Yes, it is five minutes.','예스 잇 이즈 파이브 미닛츠','네, 5분 걸려요.','걸리는 시간을 알려 줘요.','five',['rest','share','later'],'five의 뜻: 다섯'],
+  ['Which bus goes downtown?','위치 버스 고우즈 다운타운','어느 버스가 시내에 가요?','버스를 물어요.','downtown',['late','clean','hour'],'downtown의 뜻: 시내'],
+  ['The green bus does.','더 그린 버스 더즈','초록색 버스가 가요.','버스를 알려 줘요.','green',['years','been','moment'],'green의 뜻: 초록색'],
+  ['Are you lost?','아 유 로스트','길을 잃으셨어요?','도와주려는 사람이 물어요.','lost',['rest','open','trip'],'lost의 뜻: 길 잃은'],
+  ['Yes, I need some help.','예스 아이 니드 썸 헬프','네, 도움이 필요해요.','도움을 청해요.','need',['about','looks','ankle'],'need의 뜻: 필요하다'],
+  ['Where is the information desk?','웨어 이즈 디 인포메이션 데스크','안내 데스크가 어디예요?','길이나 시설을 물을 곳을 찾아요.','information',['larger','course','shoes'],'information의 뜻: 안내'],
+  ['Where is the parking lot?','웨어 이즈 더 파킹 랏','주차장이 어디예요?','차를 댈 곳을 물어요.','parking',['heard','nose','lunch'],'parking의 뜻: 주차'],
+  ['I am looking for this address.','아이 앰 루킹 포 디스 어드레스','이 주소를 찾고 있어요.','주소를 보여 주며 말해요.','address',['both','cold','rest'],'address의 뜻: 주소'],
+  ['Turn around.','턴 어라운드','뒤로 돌아가세요.','반대 방향일 때 들어요.','around',['instead','work','English'],'around의 뜻: 빙 돌아'],
+  ['Go back one block.','고우 백 원 블록','한 블록 되돌아가세요.','지나쳤을 때 들어요.','back',['small','he','finger'],'back의 뜻: 뒤로'],
+  ['It is behind the school.','잇 이즈 비하인드 더 스쿨','학교 뒤에 있어요.','위치를 설명해요.','behind',['fee','key','steak'],'behind의 뜻: ~ 뒤에'],
+  ['It is in front of you.','잇 이즈 인 프런트 오브 유','바로 앞에 있어요.','눈앞에 있다고 알려 줘요.','front',['make','prescription','size'],'front의 뜻: 앞'],
+  ['It is between the two stores.','잇 이즈 비트윈 더 투 스토어즈','두 가게 사이에 있어요.','위치를 설명해요.','between',['done','these','really'],'between의 뜻: ~ 사이에'],
+  ['Turn left at the traffic light.','턴 레프트 앳 더 트래픽 라이트','신호등에서 왼쪽으로 도세요.','길을 안내해요.','traffic',['party','pick','toothache'],'traffic의 뜻: 교통'],
+  ['Walk along this road.','워크 얼롱 디스 로드','이 길을 따라 걸으세요.','길을 안내해요.','along',['well','When','live'],'along의 뜻: ~을 따라'],
+  ['You will see a tall building.','유 윌 씨 어 톨 빌딩','높은 건물이 보일 거예요.','기준이 되는 것을 알려 줘요.','building',['delayed','wake','on'],'building의 뜻: 건물'],
+  ['It is on the second floor.','잇 이즈 온 더 쎄컨드 플로어','2층에 있어요.','층을 알려 줘요.','floor',['live','forward','pay'],'floor의 뜻: 층'],
+  ['Take the elevator up.','테이크 디 엘리베이터 업','승강기를 타고 올라가세요.','건물 안에서 안내해요.','elevator',['another','next','allergies'],'elevator의 뜻: 승강기'],
+  ['Use exit number three.','유즈 엑시트 넘버 쓰리','3번 출구로 나가세요.','지하철역에서 안내해요.','exit',['repeat','looks','movie'],'exit의 뜻: 출구'],
+  ['Get off at the next stop.','겟 오프 앳 더 넥스트 스탑','다음 정류장에서 내리세요.','버스에서 안내해요.','off',['pork','missed','people'],'off의 뜻: 내려서'],
+  ['Change trains at City Hall.','체인지 트레인즈 앳 씨티 홀','시청에서 갈아타세요.','지하철 환승을 안내해요.','Change',['fun','plans','well'],'Change의 뜻: 갈아타다'],
+  ['You are going the wrong way.','유 아 고잉 더 롱 웨이','반대로 가고 있어요.','잘못 갈 때 알려 줘요.','wrong',['on','course','looks'],'wrong의 뜻: 잘못된'],
+  ['I am not from here.','아이 앰 낫 프럼 히어','저는 여기 사람이 아니에요.','길을 모른다고 말해요.','here',['salt','salty','Three'],'here의 뜻: 여기'],
+  ['Please write it down.','플리즈 라이트 잇 다운','적어 주세요.','기억하기 어려울 때 부탁해요.','write',['delayed','nice','live'],'write의 뜻: 쓰다'],
+  ['Thank you for your help.','땡큐 포 유어 헬프','도와주셔서 감사합니다.','길을 안내받고 인사해요.','help',['still','Who','blood'],'help의 뜻: 도움']],
  '여행하기':[
   ['Here is my passport.','히어 이즈 마이 패스포트','여기 제 여권이에요.','공항에서 여권을 건넬 때 써요.','passport',['ticket','money','key'],'passport는 "여권"이에요.'],
   ['I have a reservation.','아이 해브 어 레저베이션','예약했어요.','호텔이나 식당에 도착했을 때 써요.','reservation',['question','problem','cold'],'reservation은 "예약"이에요.'],
@@ -200,16 +329,201 @@ const SITS = {
   ['Can you take a picture for me?','캔 유 테이크 어 픽처 포 미','사진 좀 찍어 주실래요?','사진을 부탁할 때 써요.','picture',['sleep','hungry','late'],'take a picture는 "사진을 찍다"예요.'],
   ['Where can I buy a ticket?','웨어 캔 아이 바이 어 티킷','표는 어디에서 사요?','매표소를 찾을 때 써요.','buy',['sleep','rain','smile'],'buy는 "사다"예요.'],
   ['What time does the train leave?','왓 타임 더즈 더 트레인 리브','기차는 몇 시에 떠나요?','출발 시간을 물을 때 써요.','train',['soup','spoon','egg'],'leave는 "떠나다"예요.'],
-  ['I lost my bag.','아이 로스트 마이 백','가방을 잃어버렸어요.','물건을 잃어버렸을 때 말해요.','lost',['slept','rained','smiled'],'lost는 lose(잃다)의 과거형이에요.']]
+  ['I lost my bag.','아이 로스트 마이 백','가방을 잃어버렸어요.','물건을 잃어버렸을 때 말해요.','lost',['slept','rained','smiled'],'lost는 lose(잃다)의 과거형이에요.'],
+  ['May I see your passport?','메이 아이 씨 유어 패스포트','여권을 보여 주시겠어요?','공항에서 들어요.','passport',['elevator','cashier','English'],'passport의 뜻: 여권'],
+  ['Sure, here it is.','슈어 히어 잇 이즈','네, 여기요.','물건을 건네며 말해요.','Sure',['pork','new','floor'],'Sure의 뜻: 물론'],
+  ['Why are you visiting?','와이 아 유 비지팅','방문 목적이 무엇인가요?','입국 심사에서 들어요.','visiting',['English','eyes','Pretty'],'visiting의 뜻: 방문하는'],
+  ['I am here on vacation.','아이 앰 히어 온 베케이션','휴가로 왔어요.','방문 목적을 대답해요.','vacation',['water','walk','years'],'vacation의 뜻: 휴가'],
+  ['How long will you stay?','하우 롱 윌 유 스테이','얼마나 머무르세요?','입국 심사에서 들어요.','stay',['exit','appointment','did'],'stay의 뜻: 머무르다'],
+  ['For one week.','포 원 위크','일주일이요.','머무는 기간을 대답해요.','week',['downtown','plans','yourself'],'week의 뜻: 주'],
+  ['Window or aisle seat?','윈도우 오어 아일 씻','창가 좌석과 통로 좌석 중 어느 쪽이요?','탑승 수속 때 들어요.','aisle',['louder','number','okay'],'aisle의 뜻: 통로'],
+  ['Window seat, please.','윈도우 씻 플리즈','창가 자리로 주세요.','좌석을 골라요.','Window',['holidays','busy','all'],'Window의 뜻: 창문'],
+  ['Any bags to check?','에니 백즈 투 첵','부칠 짐이 있나요?','탑승 수속 때 들어요.','check',['waiter','sick','salty'],'check의 뜻: 짐을 부치다'],
+  ['Just this one.','저스트 디스 원','이거 하나예요.','짐 개수를 대답해요.','Just',['allergies','drink','busy'],'Just의 뜻: 단지'],
+  ['Where is baggage claim?','웨어 이즈 배기지 클레임','짐 찾는 곳이 어디예요?','비행기에서 내려 물어요.','baggage',['battery','elevator','share'],'baggage의 뜻: 수하물'],
+  ['My flight is delayed.','마이 플라이트 이즈 딜레이드','비행기가 지연됐어요.','늦어진 것을 알려요.','delayed',['almost','any','meeting'],'delayed의 뜻: 지연된'],
+  ['I missed my flight.','아이 미스트 마이 플라이트','비행기를 놓쳤어요.','놓쳤을 때 말해요.','missed',['people','along','eyes'],'missed의 뜻: 놓쳤다'],
+  ['Where can I exchange money?','웨어 캔 아이 익스체인지 머니','돈은 어디에서 바꿔요?','환전소를 찾아요.','money',['elevator','miss','appointment'],'money의 뜻: 돈'],
+  ['I would like to check in.','아이 우드 라이크 투 첵 인','체크인하고 싶어요.','호텔에 도착해 말해요.','check',['love','touch','Street'],'check의 뜻: 확인하다'],
+  ['I would like to check out.','아이 우드 라이크 투 첵 아웃','체크아웃하고 싶어요.','호텔을 나갈 때 말해요.','out',['front','people','broken'],'out의 뜻: 밖으로'],
+  ['Can I have the room key?','캔 아이 해브 더 룸 키','방 열쇠를 주시겠어요?','열쇠를 받을 때 써요.','key',['broken','no','he'],'key의 뜻: 열쇠'],
+  ['The air conditioner is not working.','디 에어 컨디셔너 이즈 낫 워킹','에어컨이 안 돼요.','방에 문제가 있을 때 말해요.','working',['try','problem','Park'],'working의 뜻: 작동하는'],
+  ['Can I get more towels?','캔 아이 겟 모어 타월즈','수건을 더 주시겠어요?','호텔에 부탁해요.','towels',['that','everything','think'],'towels의 뜻: 수건'],
+  ['What is the Wi-Fi password?','왓 이즈 더 와이파이 패스워드','와이파이 비밀번호가 뭐예요?','인터넷을 쓸 때 물어요.','password',['English','nose','times'],'password의 뜻: 비밀번호'],
+  ['Please wake me up at seven.','플리즈 웨이크 미 업 앳 쎄븐','7시에 깨워 주세요.','모닝콜을 부탁해요.','wake',['sleepy','dessert','allergies'],'wake의 뜻: 깨우다'],
+  ['Do you have a city map?','두 유 해브 어 씨티 맵','시내 지도 있어요?','안내소에서 물어요.','map',['peanuts','make','new'],'map의 뜻: 지도'],
+  ['What should I see here?','왓 슈드 아이 씨 히어','여기서 무엇을 봐야 해요?','볼거리를 추천받아요.','see',['open','going','reservation'],'see의 뜻: 보다'],
+  ['How much is the entrance fee?','하우 머치 이즈 디 엔트런스 피','입장료가 얼마예요?','관광지에서 물어요.','fee',['socks','way','work'],'fee의 뜻: 요금'],
+  ['Are photos allowed here?','아 포토즈 얼라우드 히어','여기서 사진 찍어도 되나요?','촬영 전에 물어요.','photos',['wrong','walk','breath'],'photos의 뜻: 사진'],
+  ['Please take me to this hotel.','플리즈 테이크 미 투 디스 호우텔','이 호텔로 가 주세요.','택시에서 말해요.','hotel',['wonderful','help','make'],'hotel의 뜻: 호텔'],
+  ['Please stop here.','플리즈 스탑 히어','여기에 세워 주세요.','택시에서 내릴 때 말해요.','stop',['going','these','color'],'stop의 뜻: 멈추다'],
+  ['I left my phone in the taxi.','아이 레프트 마이 폰 인 더 택시','택시에 전화기를 두고 내렸어요.','분실했을 때 말해요.','phone',['ankle','next','Since'],'phone의 뜻: 전화기'],
+  ['Please call the police.','플리즈 콜 더 펄리스','경찰을 불러 주세요.','도난 등 위급할 때 써요.','police',['When','thanks','pick'],'police의 뜻: 경찰'],
+  ['I had a great trip.','아이 해드 어 그레이트 트립','즐거운 여행이었어요.','여행을 마치며 말해요.','trip',['way','drink','front'],'trip의 뜻: 여행']],
+ '약속 잡기':[
+  ['Are you free tomorrow?','아 유 프리 터마로우','내일 시간 있어요?','만날 약속을 제안하기 전에 물어요.','free',['hungry','cold','full'],'free는 여기서 "시간이 있는"이에요.'],
+  ['Yes, I am free.','예스 아이 앰 프리','네, 시간 있어요.','시간이 괜찮다고 대답해요.','free',['rainy','closed','expensive'],'I am free는 "한가해요"예요.'],
+  ['Sorry, I am busy.','쏘리 아이 앰 비지','미안해요, 바빠요.','약속을 거절할 때 써요.','busy',['sunny','spicy','open'],'busy는 "바쁜"이에요.'],
+  ['How about Saturday?','하우 어바웃 쎄터데이','토요일은 어때요?','다른 날을 제안할 때 써요.','about',['are','is','do'],'How about ~?은 "~은 어때요?"예요.'],
+  ['Sounds good.','싸운즈 굿','좋아요.','상대의 제안이 마음에 들 때 대답해요.','good',['late','sick','far'],'Sounds good은 "좋게 들려요"예요.'],
+  ['What time shall we meet?','왓 타임 쉘 위 미트','몇 시에 만날까요?','만날 시간을 정할 때 물어요.','time',['name','room','bag'],'What time은 "몇 시"예요.'],
+  ['How about seven o\'clock?','하우 어바웃 쎄븐 어클락','7시 어때요?','시간을 제안할 때 써요.','seven',['rain','chair','door'],'o\'clock은 "~시 정각"이에요.'],
+  ['Where shall we meet?','웨어 쉘 위 미트','어디에서 만날까요?','만날 장소를 정할 때 물어요.','meet',['rain','sleep','snow'],'meet은 "만나다"예요.'],
+  ['Let\'s meet at the station.','렛츠 미트 앳 더 스테이션','역에서 만나요.','장소를 제안할 때 써요.','station',['spoon','weather','towel'],'Let\'s는 "~해요"라고 제안하는 말이에요.'],
+  ['See you then.','씨 유 덴','그때 봐요.','약속을 정하고 인사할 때 써요.','then',['very','too','much'],'then은 "그때"예요.'],
+  ['Do you have plans tonight?','두 유 해브 플랜즈 터나잇','오늘 밤 계획 있어요?','약속을 제안하기 전에 물어요.','plans',['lost','still','broken'],'plans의 뜻: 계획'],
+  ['No, I have no plans.','노우 아이 해브 노우 플랜즈','아니요, 계획 없어요.','시간이 있다고 알려요.','no',['Brown','meeting','line'],'no의 뜻: 없는'],
+  ['Would you like to have lunch?','우드 유 라이크 투 해브 런치','점심 같이 할래요?','식사를 제안해요.','lunch',['on','well','behind'],'lunch의 뜻: 점심'],
+  ['I would love to.','아이 우드 러브 투','좋아요.','기쁘게 받아들여요.','love',['talking','socks','done'],'love의 뜻: 정말 좋아하다'],
+  ['Can you come to my party?','캔 유 컴 투 마이 파티','제 파티에 올 수 있어요?','초대할 때 써요.','party',['towels','address','well'],'party의 뜻: 파티'],
+  ['Of course I can.','오브 코스 아이 캔','물론 갈 수 있어요.','초대를 받아들여요.','course',['police','week','help'],'course의 뜻: 당연(of course)'],
+  ['When are you free?','웬 아 유 프리','언제 시간 돼요?','가능한 때를 물어요.','When',['Three','wonderful','Since'],'When의 뜻: 언제'],
+  ['I am free on Friday.','아이 앰 프리 온 프라이데이','금요일에 시간 돼요.','가능한 날을 말해요.','Friday',['insurance','blood','tired'],'Friday의 뜻: 금요일'],
+  ['Is two o\'clock okay?','이즈 투 어클락 오케이','2시 괜찮아요?','시간을 확인해요.','okay',['day','breath','Hold'],'okay의 뜻: 괜찮은'],
+  ['That works for me.','댓 웍스 포 미','저는 괜찮아요.','시간에 동의해요.','works',['stop','Just','these'],'works의 뜻: 잘 맞다'],
+  ['Can we change the time?','캔 위 체인지 더 타임','시간을 바꿀 수 있을까요?','약속을 조정해요.','change',['weekend','phone','police'],'change의 뜻: 바꾸다'],
+  ['No problem at all.','노우 프라블럼 앳 올','전혀 문제없어요.','부탁을 받아들여요.','problem',['lost','old','credit'],'problem의 뜻: 문제'],
+  ['Let\'s watch a movie.','렛츠 워치 어 무비','영화 보러 가요.','함께 할 일을 제안해요.','movie',['thanks','glad','toothache'],'movie의 뜻: 영화'],
+  ['Let\'s go for a walk.','렛츠 고우 포 어 워크','산책하러 가요.','산책을 제안해요.','walk',['pay','can','floor'],'walk의 뜻: 산책'],
+  ['How about next week?','하우 어바웃 넥스트 위크','다음 주는 어때요?','다른 때를 제안해요.','next',['where','parking','address'],'next의 뜻: 다음'],
+  ['Maybe another time.','메이비 어나더 타임','다음에 해요.','부드럽게 거절해요.','another',['wrap','color','talk'],'another의 뜻: 다른'],
+  ['I will be there.','아이 윌 비 데어','갈게요.','참석하겠다고 말해요.','there',['been','touch','trip'],'there의 뜻: 거기'],
+  ['I cannot make it.','아이 캔낫 메이크 잇','못 갈 것 같아요.','참석이 어려울 때 말해요.','make',['receipt','toothache','hear'],'make의 뜻: (시간에) 맞춰 가다'],
+  ['I have another appointment.','아이 해브 어나더 어포인트먼트','다른 약속이 있어요.','거절하는 이유를 말해요.','appointment',['aisle','painkillers','Sure'],'appointment의 뜻: 약속'],
+  ['I am on my way.','아이 앰 온 마이 웨이','가는 중이에요.','약속 장소로 가며 알려요.','way',['hear','old','everything'],'way의 뜻: 길'],
+  ['I am running late.','아이 앰 러닝 레이트','좀 늦을 것 같아요.','늦을 때 알려요.','late',['salt','can','color'],'late의 뜻: 늦은'],
+  ['I will be ten minutes late.','아이 윌 비 텐 미닛츠 레이트','10분 늦을게요.','얼마나 늦는지 말해요.','ten',['Who','off','breath'],'ten의 뜻: 열'],
+  ['Sorry to keep you waiting.','쏘리 투 킵 유 웨이팅','기다리게 해서 미안해요.','늦게 도착해 사과해요.','waiting',['everything','building','check'],'waiting의 뜻: 기다리는'],
+  ['Don\'t worry about it.','돈트 워리 어바웃 잇','걱정하지 마세요.','사과를 받아 줘요.','worry',['holidays','hotel','back'],'worry의 뜻: 걱정하다'],
+  ['I just got here.','아이 저스트 갓 히어','저도 방금 왔어요.','상대를 편하게 해 줘요.','got',['between','on','need'],'got의 뜻: 도착했다'],
+  ['I am at the front door.','아이 앰 앳 더 프런트 도어','정문 앞에 있어요.','내 위치를 알려요.','door',['Street','still','connection'],'door의 뜻: 문'],
+  ['Don\'t forget our date.','돈트 퍼겟 아워 데이트','우리 약속 잊지 마세요.','약속을 다시 알려요.','forget',['peanuts','little','been'],'forget의 뜻: 잊다'],
+  ['I will text you.','아이 윌 텍스트 유','문자 보낼게요.','나중에 알리겠다고 해요.','text',['week','photos','fee'],'text의 뜻: 문자를 보내다'],
+  ['I am looking forward to it.','아이 앰 루킹 포워드 투 잇','기대돼요.','약속이 기다려질 때 말해요.','forward',['that','Hold','great'],'forward의 뜻: 앞으로'],
+  ['I had a good time.','아이 해드 어 굿 타임','즐거운 시간이었어요.','헤어지며 말해요.','time',['any','think','lost'],'time의 뜻: 시간'],
+  ['Are you busy this afternoon?','아 유 비지 디스 애프터눈','오늘 오후에 바빠요?','당일 약속을 잡기 전에 물어요.','busy',['here','moment','instead'],'busy의 뜻: 바쁜'],
+  ['Not really.','낫 리얼리','별로 안 바빠요.','시간이 있다고 가볍게 대답해요.','really',['friend','still','police'],'really의 뜻: 그다지'],
+  ['Shall we have coffee?','쉘 위 해브 커피','커피 한잔할까요?','가볍게 만남을 제안해요.','coffee',['that','sold','well'],'coffee의 뜻: 커피'],
+  ['That sounds nice.','댓 싸운즈 나이스','그거 좋네요.','제안을 받아들여요.','nice',['socks','along','wake'],'nice의 뜻: 좋은'],
+  ['Can I bring a friend?','캔 아이 브링 어 프렌드','친구를 데려가도 돼요?','함께 갈 사람이 있을 때 물어요.','bring',['where','finger','going'],'bring의 뜻: 데려오다'],
+  ['What should I bring?','왓 슈드 아이 브링','뭘 가져가면 될까요?','초대받았을 때 물어요.','What',['battery','treat','Three'],'What의 뜻: 무엇'],
+  ['I will pick you up.','아이 윌 픽 유 업','데리러 갈게요.','차로 마중 가겠다고 해요.','pick',['talk','missed','look'],'pick의 뜻: pick up은 "데리러 가다"'],
+  ['Let\'s make it later.','렛츠 메이크 잇 레이터','좀 더 늦게 해요.','약속 시간을 미루고 싶을 때 말해요.','later',['finger','go','meat'],'later의 뜻: 더 늦게'],
+  ['Please let me know.','플리즈 렛 미 노우','알려 주세요.','답을 부탁할 때 써요.','know',['connection','trip','tell'],'know의 뜻: 알다'],
+  ['It\'s a date.','잇츠 어 데이트','그럼 약속한 거예요.','약속이 정해졌을 때 말해요.','date',['where','same','little'],'date의 뜻: 약속']],
+ '전화하기':[
+  ['May I speak to Tom?','메이 아이 스피크 투 탐','톰과 통화할 수 있을까요?','전화를 걸어 사람을 바꿔 달라고 할 때 써요.','speak',['eat','sleep','wash'],'speak to는 "~와 이야기하다"예요.'],
+  ['This is Tom speaking.','디스 이즈 탐 스피킹','제가 톰이에요.','전화를 받은 사람이 본인이라고 말해요.','speaking',['eating','sleeping','cooking'],'전화에서는 This is ~ speaking이라고 해요.'],
+  ['Who is calling, please?','후 이즈 콜링 플리즈','누구세요?','전화한 사람이 누구인지 물어요.','calling',['cooking','raining','sleeping'],'call은 "전화하다"예요.'],
+  ['This is Mina.','디스 이즈 미나','저는 미나예요.','전화에서 자기 이름을 말할 때 써요.','This',['Am','Are','Do'],'전화에서는 I am 대신 This is를 써요.'],
+  ['He is not here now.','히 이즈 낫 히어 나우','그는 지금 여기 없어요.','찾는 사람이 자리에 없을 때 말해요.','here',['hot','spicy','full'],'not here는 "여기 없는"이에요.'],
+  ['Can I leave a message?','캔 아이 리브 어 메시지','메시지를 남겨도 될까요?','통화하지 못해 전할 말을 남길 때 써요.','message',['umbrella','window','towel'],'message는 "전할 말"이에요.'],
+  ['Sure, go ahead.','슈어 고우 어헤드','네, 말씀하세요.','부탁을 허락할 때 대답해요.','ahead',['cold','busy','late'],'go ahead는 "어서 하세요"예요.'],
+  ['I cannot hear you well.','아이 캔낫 히어 유 웰','잘 안 들려요.','전화 소리가 잘 안 들릴 때 말해요.','hear',['eat','wash','cook'],'hear는 "듣다"예요.'],
+  ['Can you speak slowly, please?','캔 유 스피크 슬로울리 플리즈','천천히 말해 주실래요?','말이 빠를 때 부탁해요.','slowly',['sunny','hungry','cloudy'],'slowly는 "천천히"예요.'],
+  ['I will call you back.','아이 윌 콜 유 백','다시 전화할게요.','나중에 전화하겠다고 말해요.','back',['bed','desk','sky'],'call back은 "다시 전화하다"예요.'],
+  ['Is this Mr. Brown?','이즈 디스 미스터 브라운','브라운 씨인가요?','전화한 상대를 확인해요.','Brown',['police','salt','elevator'],'Brown의 뜻: 브라운(성)'],
+  ['Yes, this is he.','예스 디스 이즈 히','네, 접니다.','남성이 본인이라고 대답해요.','he',['wake','home','building'],'he의 뜻: 그 (본인)'],
+  ['Can you talk now?','캔 유 토크 나우','지금 통화 괜찮아요?','전화를 걸고 먼저 물어요.','talk',['off','dessert','really'],'talk의 뜻: 말하다'],
+  ['Yes, go on.','예스 고우 온','네, 말씀하세요.','통화할 수 있다고 대답해요.','on',['key','think','later'],'on의 뜻: 계속'],
+  ['When will she be back?','웬 윌 쉬 비 백','그녀는 언제 돌아오나요?','찾는 사람이 없을 때 물어요.','back',['holidays','color','password'],'back의 뜻: 돌아와'],
+  ['In about an hour.','인 어바웃 언 아워','한 시간쯤 뒤에요.','돌아올 때를 알려요.','hour',['finger','delayed','work'],'hour의 뜻: 시간'],
+  ['May I have your number?','메이 아이 해브 유어 넘버','번호를 알 수 있을까요?','연락처를 물어요.','number',['When','time','fun'],'number의 뜻: 번호'],
+  ['It is on your phone.','잇 이즈 온 유어 폰','전화기에 떠 있어요.','발신 번호가 보인다고 해요.','phone',['ten','fun','delayed'],'phone의 뜻: 전화기'],
+  ['Can you hear me now?','캔 유 히어 미 나우','이제 들려요?','연결 상태를 확인해요.','hear',['receipt','door','mom'],'hear의 뜻: 듣다'],
+  ['Yes, I can hear you.','예스 아이 캔 히어 유','네, 들려요.','잘 들린다고 대답해요.','can',['these','size','well'],'can의 뜻: 할 수 있다'],
+  ['Who do you want to talk to?','후 두 유 원트 투 토크 투','누구를 바꿔 드릴까요?','전화를 받고 물어요.','Who',['holidays','check','plans'],'Who의 뜻: 누구'],
+  ['Ms. Park, please.','미즈 파크 플리즈','박 씨 부탁드려요.','통화할 사람을 말해요.','Park',['password','money','information'],'Park의 뜻: 박(성)'],
+  ['Hold on, please.','홀드 온 플리즈','잠깐만 기다리세요.','전화를 잠시 멈출 때 써요.','Hold',['Just','breath','police'],'Hold의 뜻: 붙잡다'],
+  ['One moment, I will get her.','원 모우먼트 아이 윌 겟 허','잠시만요, 바꿔 드릴게요.','다른 사람을 바꿔 줘요.','moment',['okay','larger','mom'],'moment의 뜻: 잠깐'],
+  ['She is on another line.','쉬 이즈 온 어나더 라인','그녀는 다른 통화 중이에요.','바로 못 받을 때 말해요.','line',['same','lost','date'],'line의 뜻: 전화선'],
+  ['He is in a meeting.','히 이즈 인 어 미팅','그는 회의 중이에요.','못 받는 이유를 알려요.','meeting',['these','friend','painkillers'],'meeting의 뜻: 회의'],
+  ['You have the wrong number.','유 해브 더 롱 넘버','전화 잘못 거셨어요.','모르는 사람을 찾을 때 말해요.','wrong',['home','family','inviting'],'wrong의 뜻: 잘못된'],
+  ['Sorry, wrong number.','쏘리 롱 넘버','죄송해요, 잘못 걸었어요.','잘못 건 것을 사과해요.','Sorry',['Friday','walk','friend'],'Sorry의 뜻: 미안해요'],
+  ['The connection is bad.','더 커넥션 이즈 배드','연결 상태가 안 좋아요.','소리가 끊길 때 말해요.','connection',['inviting','wake','wrap'],'connection의 뜻: 연결'],
+  ['Your voice is breaking up.','유어 보이스 이즈 브레이킹 업','목소리가 끊겨요.','통화 품질을 알려요.','voice',['peanuts','inviting','toothache'],'voice의 뜻: 목소리'],
+  ['Please speak louder.','플리즈 스피크 라우더','더 크게 말해 주세요.','소리가 작을 때 부탁해요.','louder',['water','larger','painkillers'],'louder의 뜻: 더 큰 소리로'],
+  ['Could you repeat that?','쿠드 유 리핏 댓','다시 한번 말해 주시겠어요?','못 알아들었을 때 써요.','repeat',['front','plans','trip'],'repeat의 뜻: 반복하다'],
+  ['How do you spell your name?','하우 두 유 스펠 유어 네임','이름 철자가 어떻게 되세요?','이름을 받아 적을 때 물어요.','spell',['lost','forget','photos'],'spell의 뜻: 철자를 말하다'],
+  ['Please tell him I called.','플리즈 텔 힘 아이 콜드','제가 전화했다고 전해 주세요.','메시지를 남겨요.','tell',['blood','towels','photos'],'tell의 뜻: 말하다'],
+  ['I will try again later.','아이 윌 트라이 어겐 레이터','나중에 다시 걸게요.','통화가 안 될 때 말해요.','try',['sleepy','Window','everything'],'try의 뜻: 시도하다'],
+  ['My battery is low.','마이 배터리 이즈 로우','배터리가 거의 없어요.','곧 끊길 수 있다고 알려요.','battery',['another','give','medicine'],'battery의 뜻: 배터리'],
+  ['I will send a message.','아이 윌 쎈드 어 메시지','메시지를 보낼게요.','문자로 알리겠다고 해요.','send',['well','refill','What'],'send의 뜻: 보내다'],
+  ['I missed your call.','아이 미스트 유어 콜','전화를 못 받았어요.','부재중 전화에 답해요.','call',['reservation','cheaper','traffic'],'call의 뜻: 전화'],
+  ['I have to hang up now.','아이 해브 투 행 업 나우','이제 끊어야 해요.','통화를 마칠 때 말해요.','hang',['where','problem','later'],'hang의 뜻: hang up은 "끊다"'],
+  ['Talk to you soon.','토크 투 유 쑨','또 통화해요.','전화를 끊으며 인사해요.','soon',['waiter','stay','knee'],'soon의 뜻: 곧'],
+  ['Is Jane there?','이즈 제인 데어','제인 있어요?','친한 사람을 바꿔 달라고 해요.','there',['eyes','check','yourself'],'there의 뜻: 거기에'],
+  ['Yes, she is here.','예스 쉬 이즈 히어','네, 있어요.','찾는 사람이 있다고 알려요.','here',['pay','Friday','receipt'],'here의 뜻: 여기'],
+  ['Did you call me?','디드 유 콜 미','저한테 전화하셨어요?','부재중 전화를 보고 물어요.','call',['course','looks','next'],'call의 뜻: 전화하다'],
+  ['Yes, I did.','예스 아이 디드','네, 했어요.','전화했다고 대답해요.','did',['Friday','go','prescription'],'did의 뜻: 했다'],
+  ['Sorry for calling so late.','쏘리 포 콜링 쏘 레이트','늦게 전화해서 미안해요.','밤늦게 전화할 때 말해요.','late',['go','sick','both'],'late의 뜻: 늦게'],
+  ['I am calling about tomorrow.','아이 앰 콜링 어바웃 터마로우','내일 일로 전화했어요.','전화한 이유를 말해요.','about',['walk','another','give'],'about의 뜻: ~에 관해'],
+  ['Please don\'t hang up.','플리즈 돈트 행 업','끊지 마세요.','잠시 기다려 달라고 해요.','hang',['wonderful','clean','walk'],'hang의 뜻: hang up은 "끊다"'],
+  ['My phone is almost dead.','마이 폰 이즈 올모우스트 데드','전화기가 곧 꺼져요.','배터리가 다 되어 갈 때 말해요.','almost',['tax','home','love'],'almost의 뜻: 거의'],
+  ['Can you text me instead?','캔 유 텍스트 미 인스테드','대신 문자 주실래요?','통화가 어려울 때 부탁해요.','instead',['way','larger','peanuts'],'instead의 뜻: 대신'],
+  ['Have a good day. Bye.','해브 어 굿 데이 바이','좋은 하루 보내세요. 끊을게요.','전화를 마치며 인사해요.','day',['inviting','salt','painkillers'],'day의 뜻: 하루']],
+ '병원·약국':[
+  ['What is wrong?','왓 이즈 롱','어디가 불편하세요?','의사나 약사가 증상을 물을 때 들어요.','wrong',['happy','late','open'],'What is wrong?은 "무슨 문제예요?"예요.'],
+  ['I have a headache.','아이 해브 어 헤드에이크','머리가 아파요.','두통이 있을 때 말해요.','headache',['window','ticket','spoon'],'headache는 "두통"이에요.'],
+  ['I have a fever.','아이 해브 어 피버','열이 나요.','몸에 열이 있을 때 말해요.','fever',['chair','map','fork'],'fever는 "열"이에요.'],
+  ['I have a cold.','아이 해브 어 콜드','감기에 걸렸어요.','감기 기운이 있을 때 말해요.','cold',['bed','key','bag'],'have a cold는 "감기에 걸리다"예요.'],
+  ['I have a cough.','아이 해브 어 코프','기침이 나요.','기침을 할 때 말해요.','cough',['door','room','menu'],'cough는 "기침"이에요.'],
+  ['My stomach hurts.','마이 스터먹 허츠','배가 아파요.','배가 아플 때 말해요.','stomach',['phone','towel','sofa'],'stomach는 "배, 위"예요.'],
+  ['My throat hurts.','마이 쓰로우트 허츠','목이 아파요.','목 안이 아플 때 말해요.','throat',['desk','house','sky'],'throat는 "목구멍"이에요.'],
+  ['Where does it hurt?','웨어 더즈 잇 허트','어디가 아프세요?','아픈 곳을 물을 때 들어요.','hurt',['rain','cook','read'],'hurt는 "아프다"예요.'],
+  ['It hurts here.','잇 허츠 히어','여기가 아파요.','아픈 곳을 손으로 가리키며 말해요.','here',['soon','very','late'],'here는 "여기"예요.'],
+  ['I feel dizzy.','아이 필 디지','어지러워요.','머리가 빙 도는 느낌일 때 말해요.','dizzy',['sunny','closed','spicy'],'dizzy는 "어지러운"이에요.'],
+  ['Where is the hospital?','웨어 이즈 더 하스피틀','병원이 어디예요?','병원을 찾을 때 물어요.','hospital',['spoon','egg','towel'],'hospital은 "병원"이에요.'],
+  ['Where is the pharmacy?','웨어 이즈 더 파머시','약국이 어디예요?','약국을 찾을 때 물어요.','pharmacy',['milk','rain','fork'],'pharmacy는 "약국"이에요.'],
+  ['I need a doctor.','아이 니드 어 닥터','의사가 필요해요.','진료가 필요할 때 말해요.','doctor',['window','menu','ticket'],'doctor는 "의사"예요.'],
+  ['Do you have cold medicine?','두 유 해브 콜드 메디슨','감기약 있어요?','약국에서 감기약을 찾을 때 써요.','medicine',['station','weather','window'],'medicine은 "약"이에요.'],
+  ['Yes, here you are.','예스 히어 유 아','네, 여기 있어요.','약이나 물건을 건네며 하는 말이에요.','here',['soon','very','late'],'Here you are는 "여기 있어요"예요.'],
+  ['How should I take this?','하우 슈드 아이 테이크 디스','이 약은 어떻게 먹어요?','약 먹는 방법을 물을 때 써요.','take',['rain','sleep','open'],'take medicine은 "약을 먹다"예요.'],
+  ['Take it after meals.','테이크 잇 애프터 밀즈','식사 후에 드세요.','약사에게서 들을 수 있는 말이에요.','after',['happy','very','here'],'after meals는 "식사 후에"예요.'],
+  ['I am allergic to this medicine.','아이 앰 얼러직 투 디스 메디슨','저는 이 약에 알레르기가 있어요.','맞지 않는 약을 알릴 때 꼭 말해요.','allergic',['sunny','closed','early'],'allergic은 "알레르기가 있는"이에요.'],
+  ['Please call an ambulance.','플리즈 콜 언 앰뷸런스','구급차를 불러 주세요.','위급할 때 써요. 한국에서는 119예요.','ambulance',['apple','umbrella','orange'],'ambulance는 "구급차"예요.'],
+  ['Get well soon.','겟 웰 쑨','빨리 나으세요.','아픈 사람과 헤어질 때 해요.','soon',['late','very','much'],'soon은 "곧"이에요.'],
+  ['Do you have an appointment?','두 유 해브 언 어포인트먼트','예약하고 오셨어요?','병원 접수처에서 들어요.','appointment',['Street','aisle','small'],'appointment의 뜻: 예약'],
+  ['No, I am a walk-in.','노우 아이 앰 어 워크인','아니요, 예약 없이 왔어요.','예약 없이 갔을 때 말해요.','walk',['traffic','Brown','bring'],'walk의 뜻: 걷다'],
+  ['How long have you been sick?','하우 롱 해브 유 빈 씩','언제부터 아프셨어요?','의사가 물어요.','sick',['problem','along','wrap'],'sick의 뜻: 아픈'],
+  ['Since last night.','씬스 라스트 나잇','어젯밤부터요.','아프기 시작한 때를 말해요.','Since',['well','shoes','where'],'Since의 뜻: ~부터'],
+  ['Are you taking any medicine?','아 유 테이킹 에니 메디슨','드시는 약이 있나요?','진료 때 들어요.','medicine',['What','look','need'],'medicine의 뜻: 약'],
+  ['Yes, for blood pressure.','예스 포 블러드 프레셔','네, 혈압약이요.','먹는 약을 알려요.','blood',['wrong','that','traffic'],'blood의 뜻: 피'],
+  ['Do you have any allergies?','두 유 해브 에니 앨러지즈','알레르기가 있나요?','진료 전에 확인해요.','allergies',['phone','soon','same'],'allergies의 뜻: 알레르기'],
+  ['No, I don\'t have any.','노우 아이 돈트 해브 에니','아니요, 없어요.','없다고 대답해요.','any',['talking','great','Sure'],'any의 뜻: 아무것'],
+  ['Can you take a deep breath?','캔 유 테이크 어 딥 브레쓰','숨을 깊게 쉬어 보시겠어요?','진찰 중에 들어요.','breath',['mom','voice','yourself'],'breath의 뜻: 숨'],
+  ['Okay, like this?','오케이 라이크 디스','네, 이렇게요?','동작을 확인해요.','like',['write','problem','on'],'like의 뜻: ~처럼'],
+  ['I feel sick.','아이 필 씩','속이 안 좋아요.','메스꺼울 때 말해요.','sick',['go','front','really'],'sick의 뜻: 메스꺼운'],
+  ['I have a runny nose.','아이 해브 어 러니 노우즈','콧물이 나요.','감기 증상을 말해요.','nose',['still','open','see'],'nose의 뜻: 코'],
+  ['My back hurts.','마이 백 허츠','허리가 아파요.','등이나 허리가 아플 때 말해요.','back',['spicy','bring','try'],'back의 뜻: 등, 허리'],
+  ['I have a toothache.','아이 해브 어 투쎄이크','이가 아파요.','치과에서 말해요.','toothache',['no','go','where'],'toothache의 뜻: 치통'],
+  ['I cut my finger.','아이 컷 마이 핑거','손가락을 베었어요.','다친 곳을 말해요.','finger',['peanuts','friend','talking'],'finger의 뜻: 손가락'],
+  ['I twisted my ankle.','아이 트위스티드 마이 앵클','발목을 삐었어요.','다친 곳을 말해요.','ankle',['police','everything','floor'],'ankle의 뜻: 발목'],
+  ['I have sore eyes.','아이 해브 쏘어 아이즈','눈이 따가워요.','눈이 불편할 때 말해요.','eyes',['lost','see','works'],'eyes의 뜻: 눈'],
+  ['My knee is swollen.','마이 니 이즈 스월른','무릎이 부었어요.','부은 곳을 알려요.','knee',['problem','home','Three'],'knee의 뜻: 무릎'],
+  ['I cannot sleep well.','아이 캔낫 슬립 웰','잠을 잘 못 자요.','불면을 말해요.','sleep',['number','two','voice'],'sleep의 뜻: 자다'],
+  ['I feel very tired.','아이 필 베리 타이어드','몸이 아주 피곤해요.','기운이 없을 때 말해요.','tired',['can','battery','vacation'],'tired의 뜻: 피곤한'],
+  ['I need some bandages.','아이 니드 썸 밴디지즈','반창고가 필요해요.','약국에서 말해요.','bandages',['busy','know','here'],'bandages의 뜻: 반창고, 붕대'],
+  ['Do you have painkillers?','두 유 해브 페인킬러즈','진통제 있어요?','약국에서 물어요.','painkillers',['cashier','Change','Seoul'],'painkillers의 뜻: 진통제'],
+  ['I have a prescription.','아이 해브 어 프리스크립션','처방전이 있어요.','약국에서 처방전을 낼 때 써요.','prescription',['friend','change','all'],'prescription의 뜻: 처방전'],
+  ['How many times a day?','하우 메니 타임즈 어 데이','하루에 몇 번이에요?','복용 횟수를 물어요.','times',['wrap','medium','parking'],'times의 뜻: 번'],
+  ['Three times a day.','쓰리 타임즈 어 데이','하루 세 번이요.','복용 횟수를 들을 때예요.','day',['socks','inviting','front'],'day의 뜻: 하루'],
+  ['Are there any side effects?','아 데어 에니 싸이드 이펙츠','부작용이 있나요?','약에 대해 물어요.','side',['live','receipt','movie'],'side의 뜻: 옆(side effect는 부작용)'],
+  ['Will it make me sleepy?','윌 잇 메이크 미 슬리피','먹으면 졸려요?','운전 전 등에 확인해요.','sleepy',['call','worry','small'],'sleepy의 뜻: 졸린'],
+  ['Please get some rest.','플리즈 겟 썸 레스트','푹 쉬세요.','의사나 약사에게서 들어요.','rest',['thanks','delayed','think'],'rest의 뜻: 휴식'],
+  ['Drink plenty of water.','드링크 플렌티 오브 워터','물을 많이 드세요.','진료 후에 들어요.','plenty',['both','help','almost'],'plenty의 뜻: 많음'],
+  ['Can I get a receipt for insurance?','캔 아이 겟 어 리씻 포 인슈어런스','보험용 영수증을 받을 수 있나요?','보험 청구용 서류를 부탁해요.','insurance',['connection','old','next'],'insurance의 뜻: 보험']]
 };
 // 단어: [영어, 발음, 뜻, 예문, 예문 뜻]
 const WORDS = {
- '인사':[['hello','헬로우','안녕하세요','Hello, Tom.','안녕, 톰.'],['goodbye','굿바이','안녕히 가세요','Goodbye, see you.','잘 가요, 또 봐요.'],['thanks','땡스','고마워요','Thanks for your help.','도와줘서 고마워요.'],['sorry','쏘리','미안해요','Sorry, I am late.','미안해요, 늦었어요.'],['please','플리즈','부탁해요','Sit down, please.','앉아 주세요.'],['yes','예스','네','Yes, I do.','네, 그래요.'],['hi','하이','안녕 (가벼운 인사)','Hi, Mina.','안녕, 미나.'],['bye','바이','잘 가 (가벼운 인사)','Bye, Tom.','잘 가, 톰.'],['no','노우','아니요','No, thank you.','아니요, 괜찮아요.'],['welcome','웰컴','환영해요','Welcome to Korea.','한국에 오신 것을 환영해요.'],['afternoon','애프터눈','오후','Good afternoon.','좋은 오후예요.'],['evening','이브닝','저녁','Good evening.','좋은 저녁이에요.'],['name','네임','이름','My name is Tom.','제 이름은 톰이에요.'],['nice','나이스','좋은, 친절한','He is nice.','그는 친절해요.'],['meet','미트','만나다','Let\'s meet tomorrow.','내일 만나요.'],['again','어겐','다시','Try again.','다시 해 보세요.']],
- '음식':[['water','워터','물','I drink water.','저는 물을 마셔요.'],['bread','브레드','빵','I like bread.','저는 빵을 좋아해요.'],['rice','라이스','밥, 쌀','I eat rice.','저는 밥을 먹어요.'],['apple','애플','사과','This apple is sweet.','이 사과는 달아요.'],['milk','밀크','우유','Milk is good.','우유는 좋아요.'],['chicken','치킨','닭고기','I want chicken.','저는 닭고기를 원해요.'],['coffee','커피','커피','I like coffee.','저는 커피를 좋아해요.'],['tea','티','차','Hot tea, please.','따뜻한 차 주세요.'],['juice','주스','주스','I want orange juice.','저는 오렌지 주스를 원해요.'],['soup','수프','수프, 국','The soup is hot.','수프가 뜨거워요.'],['salad','샐러드','샐러드','I eat salad.','저는 샐러드를 먹어요.'],['egg','에그','달걀','I eat an egg.','저는 달걀 하나를 먹어요.'],['meat','미트','고기','I don\'t eat meat.','저는 고기를 안 먹어요.'],['fish','피시','생선','This fish is fresh.','이 생선은 신선해요.'],['fruit','프루트','과일','I like fruit.','저는 과일을 좋아해요.'],['menu','메뉴','메뉴판','Here is the menu.','여기 메뉴판이에요.'],['table','테이블','탁자, 식당 자리','This table is clean.','이 탁자는 깨끗해요.'],['spoon','스푼','숟가락','I need a spoon.','숟가락이 필요해요.'],['fork','포크','포크','A fork, please.','포크 하나 주세요.'],['bill','빌','계산서','The bill, please.','계산서 주세요.']],
- '여행':[['airport','에어포트','공항','Go to the airport.','공항으로 가세요.'],['passport','패스포트','여권','This is my passport.','이것은 제 여권이에요.'],['ticket','티킷','표','I need a ticket.','표가 필요해요.'],['hotel','호우텔','호텔','The hotel is near.','호텔은 가까워요.'],['bus','버스','버스','Take this bus.','이 버스를 타세요.'],['map','맵','지도','I have a map.','저는 지도가 있어요.'],['room','룸','방','My room is small.','제 방은 작아요.'],['bag','백','가방','This is my bag.','이것은 제 가방이에요.'],['luggage','러기지','여행 짐','Where is my luggage?','제 짐은 어디 있나요?'],['taxi','택시','택시','Let\'s take a taxi.','택시를 탑시다.'],['train','트레인','기차','The train is here.','기차가 왔어요.'],['station','스테이션','역','The station is near.','역은 가까워요.'],['street','스트리트','거리, 길','This street is long.','이 길은 길어요.'],['left','레프트','왼쪽','It is on the left.','왼쪽에 있어요.'],['right','라이트','오른쪽','Turn right.','오른쪽으로 도세요.'],['straight','스트레이트','곧장, 똑바로','Walk straight.','곧장 걸어가세요.'],['entrance','엔트런스','입구','Where is the entrance?','입구가 어디예요?'],['exit','엑시트','출구','The exit is over there.','출구는 저쪽이에요.'],['reservation','레저베이션','예약','I made a reservation.','예약을 했어요.'],['help','헬프','돕다, 도움','I need help.','도움이 필요해요.']],
- '가족':[['mother','머더','어머니','My mother is kind.','우리 어머니는 다정해요.'],['father','파더','아버지','My father cooks.','우리 아버지는 요리해요.'],['friend','프렌드','친구','She is my friend.','그녀는 제 친구예요.'],['baby','베이비','아기','The baby is sleeping.','아기가 자고 있어요.'],['sister','씨스터','언니, 누나, 여동생','I have a sister.','저는 여자 형제가 있어요.'],['brother','브라더','형, 오빠, 남동생','My brother is tall.','제 남자 형제는 키가 커요.'],['family','패밀리','가족','I love my family.','저는 우리 가족을 사랑해요.'],['parents','페어런츠','부모님','My parents are busy.','부모님은 바쁘세요.'],['grandmother','그랜드머더','할머니','My grandmother is well.','할머니는 건강하세요.'],['grandfather','그랜드파더','할아버지','My grandfather reads.','할아버지는 책을 읽으세요.'],['son','썬','아들','He is my son.','그는 제 아들이에요.'],['daughter','도터','딸','She is my daughter.','그녀는 제 딸이에요.'],['husband','허즈번드','남편','This is my husband.','이 사람은 제 남편이에요.'],['wife','와이프','아내','This is my wife.','이 사람은 제 아내예요.'],['uncle','엉클','삼촌, 아저씨','My uncle is funny.','우리 삼촌은 재미있어요.'],['aunt','앤트','이모, 고모, 숙모','My aunt is a nurse.','우리 이모는 간호사예요.'],['cousin','커즌','사촌','I have a cousin.','저는 사촌이 있어요.'],['child','차일드','아이, 자녀','The child is happy.','그 아이는 행복해요.'],['grandson','그랜드썬','손자','My grandson is five.','제 손자는 다섯 살이에요.'],['granddaughter','그랜드도터','손녀','My granddaughter is cute.','제 손녀는 귀여워요.']],
- '숫자':[['one','원','하나 (1)','One coffee, please.','커피 하나 주세요.'],['two','투','둘 (2)','I have two bags.','저는 가방이 두 개예요.'],['three','쓰리','셋 (3)','Three tickets, please.','표 세 장 주세요.'],['four','포','넷 (4)','We are four.','우리는 네 명이에요.'],['five','파이브','다섯 (5)','It is five dollars.','5달러예요.'],['ten','텐','열 (10)','Wait ten minutes.','10분 기다리세요.'],['zero','지로우','영 (0)','The number is zero.','숫자는 0이에요.'],['six','씩스','여섯 (6)','It is six o\'clock.','6시예요.'],['seven','쎄븐','일곱 (7)','I have seven books.','저는 책이 일곱 권 있어요.'],['eight','에잇','여덟 (8)','I get up at eight.','저는 8시에 일어나요.'],['nine','나인','아홉 (9)','Nine people are here.','아홉 명이 여기 있어요.'],['eleven','일레븐','열하나 (11)','He is eleven.','그는 열한 살이에요.'],['twelve','트웰브','열둘 (12)','Lunch is at twelve.','점심은 12시예요.'],['thirteen','써틴','열셋 (13)','She is thirteen.','그녀는 열세 살이에요.'],['fifteen','피프틴','열다섯 (15)','Wait fifteen minutes.','15분 기다리세요.'],['twenty','트웬티','스물 (20)','I am twenty.','저는 스무 살이에요.'],['thirty','써티','서른 (30)','It is thirty dollars.','30달러예요.'],['fifty','피프티','쉰 (50)','I need fifty dollars.','50달러가 필요해요.'],['hundred','헌드러드','백 (100)','One hundred dollars, please.','100달러입니다.'],['thousand','싸우전드','천 (1,000)','It is one thousand won.','천 원이에요.']],
- '시간':[['today','터데이','오늘','I am busy today.','저는 오늘 바빠요.'],['tomorrow','터마로우','내일','See you tomorrow.','내일 봐요.'],['yesterday','예스터데이','어제','I was home yesterday.','어제 집에 있었어요.'],['morning','모닝','아침','I run in the morning.','저는 아침에 달려요.'],['night','나잇','밤','Good night.','잘 자요.'],['now','나우','지금','Let us go now.','지금 갑시다.'],['time','타임','시간, 시각','What time is it?','몇 시예요?'],['hour','아워','한 시간','Wait one hour.','한 시간 기다리세요.'],['minute','미닛','분','Just a minute.','잠깐만요.'],['second','쎄컨드','초','Wait a second.','잠시만요.'],['day','데이','하루, 날','It is a nice day.','좋은 날이에요.'],['week','위크','주, 일주일','See you next week.','다음 주에 봐요.'],['month','먼쓰','달, 월','I stay for one month.','저는 한 달 머물러요.'],['year','이어','해, 년','Happy New Year!','새해 복 많이 받으세요!'],['weekend','위켄드','주말','Have a good weekend.','좋은 주말 보내세요.'],['noon','눈','정오, 낮 12시','Let\'s meet at noon.','정오에 만나요.'],['early','얼리','일찍','I get up early.','저는 일찍 일어나요.'],['late','레이트','늦은, 늦게','Don\'t be late.','늦지 마세요.'],['Monday','먼데이','월요일','Today is Monday.','오늘은 월요일이에요.'],['Sunday','썬데이','일요일','I rest on Sunday.','저는 일요일에 쉬어요.']]
+ '인사':[['hello','헬로우','안녕하세요','Hello, Tom.','안녕, 톰.'],['goodbye','굿바이','안녕히 가세요','Goodbye, see you.','잘 가요, 또 봐요.'],['thanks','땡스','고마워요','Thanks for your help.','도와줘서 고마워요.'],['sorry','쏘리','미안해요','Sorry, I am late.','미안해요, 늦었어요.'],['please','플리즈','부탁해요','Sit down, please.','앉아 주세요.'],['yes','예스','네','Yes, I do.','네, 그래요.'],['hi','하이','안녕 (가벼운 인사)','Hi, Mina.','안녕, 미나.'],['bye','바이','잘 가 (가벼운 인사)','Bye, Tom.','잘 가, 톰.'],['no','노우','아니요','No, thank you.','아니요, 괜찮아요.'],['welcome','웰컴','환영해요','Welcome to Korea.','한국에 오신 것을 환영해요.'],['afternoon','애프터눈','오후','Good afternoon.','좋은 오후예요.'],['evening','이브닝','저녁','Good evening.','좋은 저녁이에요.'],['name','네임','이름','My name is Tom.','제 이름은 톰이에요.'],['nice','나이스','좋은, 친절한','He is nice.','그는 친절해요.'],['meet','미트','만나다','Let\'s meet tomorrow.','내일 만나요.'],['again','어겐','다시','Try again.','다시 해 보세요.'],['excuse','익스큐즈','실례하다, 용서하다','Excuse me, please.','실례합니다.'],['pardon','파든','용서, 다시 말씀','I beg your pardon?','다시 말씀해 주시겠어요?'],['okay','오케이','괜찮은, 좋아','I am okay.','저는 괜찮아요.'],['fine','파인','잘 지내는, 괜찮은','She is fine.','그녀는 잘 지내요.'],['good','굿','좋은','It is a good idea.','좋은 생각이에요.'],['great','그레이트','아주 좋은, 훌륭한','You did a great job.','정말 잘했어요.'],['happy','해피','행복한, 기쁜','I am happy.','저는 행복해요.'],['glad','글래드','반가운, 기쁜','I am glad to see you.','만나서 기뻐요.'],['kind','카인드','친절한','You are very kind.','정말 친절하시네요.'],['smile','스마일','미소, 웃다','She has a nice smile.','그녀는 미소가 멋져요.'],['wave','웨이브','손을 흔들다','Wave to your friend.','친구에게 손을 흔드세요.'],['hug','허그','포옹, 안다','Give me a hug.','안아 주세요.'],['handshake','핸드쉐이크','악수','He has a strong handshake.','그는 악수를 힘있게 해요.'],['bow','바우','고개 숙여 인사하다','We bow in Korea.','한국에서는 고개 숙여 인사해요.'],['greet','그릿','인사하다','I greet my neighbors.','저는 이웃에게 인사해요.'],['introduce','인트러듀스','소개하다','Let me introduce my friend.','제 친구를 소개할게요.'],['neighbor','네이버','이웃','My neighbor is kind.','제 이웃은 친절해요.'],['classmate','클래스메이트','반 친구','He is my classmate.','그는 제 반 친구예요.'],['teacher','티처','선생님','She is my teacher.','그녀는 제 선생님이에요.'],['student','스튜던트','학생','I am a student.','저는 학생이에요.'],['person','퍼슨','사람','He is a good person.','그는 좋은 사람이에요.'],['people','피플','사람들','Many people are here.','많은 사람이 여기 있어요.'],['everyone','에브리원','모두','Hello, everyone.','여러분, 안녕하세요.'],['Mr.','미스터','~씨 (남성)','This is Mr. Kim.','이분은 김 씨예요.'],['Ms.','미즈','~씨 (여성)','This is Ms. Lee.','이분은 이 씨예요.'],['sir','써','선생님 (남성을 높여)','Can I help you, sir?','도와드릴까요, 손님?'],['ma\'am','맴','부인, 손님 (여성을 높여)','Here you go, ma\'am.','여기 있습니다, 손님.'],['congratulations','컨그래츌레이션즈','축하해요','Congratulations on your new job.','취직 축하해요.'],['luck','럭','행운','Good luck!','행운을 빌어요!'],['birthday','버쓰데이','생일','Happy birthday!','생일 축하해요!']],
+ '음식':[['water','워터','물','I drink water.','저는 물을 마셔요.'],['bread','브레드','빵','I like bread.','저는 빵을 좋아해요.'],['rice','라이스','밥, 쌀','I eat rice.','저는 밥을 먹어요.'],['apple','애플','사과','This apple is sweet.','이 사과는 달아요.'],['milk','밀크','우유','Milk is good.','우유는 좋아요.'],['chicken','치킨','닭고기','I want chicken.','저는 닭고기를 원해요.'],['coffee','커피','커피','I like coffee.','저는 커피를 좋아해요.'],['tea','티','차','Hot tea, please.','따뜻한 차 주세요.'],['juice','주스','주스','I want orange juice.','저는 오렌지 주스를 원해요.'],['soup','수프','수프, 국','The soup is hot.','수프가 뜨거워요.'],['salad','샐러드','샐러드','I eat salad.','저는 샐러드를 먹어요.'],['egg','에그','달걀','I eat an egg.','저는 달걀 하나를 먹어요.'],['meat','미트','고기','I don\'t eat meat.','저는 고기를 안 먹어요.'],['fish','피시','생선','This fish is fresh.','이 생선은 신선해요.'],['fruit','프루트','과일','I like fruit.','저는 과일을 좋아해요.'],['menu','메뉴','메뉴판','Here is the menu.','여기 메뉴판이에요.'],['table','테이블','탁자, 식당 자리','This table is clean.','이 탁자는 깨끗해요.'],['spoon','스푼','숟가락','I need a spoon.','숟가락이 필요해요.'],['fork','포크','포크','A fork, please.','포크 하나 주세요.'],['bill','빌','계산서','The bill, please.','계산서 주세요.'],['breakfast','브렉퍼스트','아침 식사','I eat breakfast.','저는 아침을 먹어요.'],['lunch','런치','점심 식사','Let\'s have lunch.','점심 먹어요.'],['dinner','디너','저녁 식사','Dinner is ready.','저녁이 준비됐어요.'],['snack','스낵','간식','I want a snack.','간식이 먹고 싶어요.'],['food','푸드','음식','The food is good.','음식이 맛있어요.'],['drink','드링크','음료, 마시다','I drink water.','저는 물을 마셔요.'],['banana','버내나','바나나','I like bananas.','저는 바나나를 좋아해요.'],['orange','오린지','오렌지','This orange is sweet.','이 오렌지는 달아요.'],['grape','그레이프','포도','I want a grape.','포도 한 알 먹고 싶어요.'],['strawberry','스트로베리','딸기','The strawberry is red.','딸기는 빨개요.'],['tomato','터메이토','토마토','I eat a tomato.','저는 토마토를 먹어요.'],['potato','퍼테이토','감자','I like potato soup.','저는 감자수프를 좋아해요.'],['onion','어니언','양파','Cut the onion.','양파를 써세요.'],['carrot','캐럿','당근','Rabbits like carrots.','토끼는 당근을 좋아해요.'],['beef','비프','소고기','I like beef.','저는 소고기를 좋아해요.'],['pork','포크','돼지고기','This is pork.','이것은 돼지고기예요.'],['cheese','치즈','치즈','I want more cheese.','치즈 더 주세요.'],['butter','버터','버터','Bread and butter, please.','빵과 버터 주세요.'],['sugar','슈거','설탕','No sugar, please.','설탕은 빼 주세요.'],['salt','쏠트','소금','Pass me the salt.','소금 좀 건네주세요.'],['pepper','페퍼','후추, 고추','Add some pepper.','후추를 좀 넣으세요.'],['cake','케이크','케이크','I made a cake.','케이크를 만들었어요.'],['cookie','쿠키','쿠키','Have a cookie.','쿠키 드세요.'],['noodle','누들','국수','I love noodle soup.','저는 국수를 아주 좋아해요.'],['sandwich','샌드위치','샌드위치','One sandwich, please.','샌드위치 하나 주세요.'],['pizza','피자','피자','Let\'s order pizza.','피자를 시켜요.'],['ice','아이스','얼음','No ice, please.','얼음은 빼 주세요.'],['knife','나이프','칼','Be careful with the knife.','칼을 조심하세요.'],['plate','플레이트','접시','I need a plate.','접시가 필요해요.'],['cup','컵','컵, 잔','A cup of tea, please.','차 한 잔 주세요.']],
+ '여행':[['airport','에어포트','공항','Go to the airport.','공항으로 가세요.'],['passport','패스포트','여권','This is my passport.','이것은 제 여권이에요.'],['ticket','티킷','표','I need a ticket.','표가 필요해요.'],['hotel','호우텔','호텔','The hotel is near.','호텔은 가까워요.'],['bus','버스','버스','Take this bus.','이 버스를 타세요.'],['map','맵','지도','I have a map.','저는 지도가 있어요.'],['room','룸','방','My room is small.','제 방은 작아요.'],['bag','백','가방','This is my bag.','이것은 제 가방이에요.'],['luggage','러기지','여행 짐','Where is my luggage?','제 짐은 어디 있나요?'],['taxi','택시','택시','Let\'s take a taxi.','택시를 탑시다.'],['train','트레인','기차','The train is here.','기차가 왔어요.'],['station','스테이션','역','The station is near.','역은 가까워요.'],['street','스트리트','거리, 길','This street is long.','이 길은 길어요.'],['left','레프트','왼쪽','It is on the left.','왼쪽에 있어요.'],['right','라이트','오른쪽','Turn right.','오른쪽으로 도세요.'],['straight','스트레이트','곧장, 똑바로','Walk straight.','곧장 걸어가세요.'],['entrance','엔트런스','입구','Where is the entrance?','입구가 어디예요?'],['exit','엑시트','출구','The exit is over there.','출구는 저쪽이에요.'],['reservation','레저베이션','예약','I made a reservation.','예약을 했어요.'],['help','헬프','돕다, 도움','I need help.','도움이 필요해요.'],['travel','트래블','여행하다','I like to travel.','저는 여행을 좋아해요.'],['trip','트립','여행','Have a nice trip.','즐거운 여행 되세요.'],['tour','투어','관광, 둘러보기','I want a city tour.','시내 관광을 하고 싶어요.'],['tourist','투어리스트','관광객','I am a tourist.','저는 관광객이에요.'],['guide','가이드','안내원','Our guide is kind.','우리 가이드는 친절해요.'],['flight','플라이트','항공편','My flight is at two.','제 비행기는 2시예요.'],['plane','플레인','비행기','The plane is big.','비행기가 커요.'],['ship','쉽','배','We go by ship.','우리는 배로 가요.'],['subway','써브웨이','지하철','Take the subway.','지하철을 타세요.'],['car','카','자동차','This is my car.','이것은 제 차예요.'],['bike','바이크','자전거','I ride a bike.','저는 자전거를 타요.'],['road','로드','도로, 길','The road is busy.','도로가 붐벼요.'],['bridge','브리지','다리','Cross the bridge.','다리를 건너세요.'],['corner','코너','모퉁이','Turn at the corner.','모퉁이에서 도세요.'],['park','파크','공원','Let\'s walk in the park.','공원에서 걸어요.'],['museum','뮤지엄','박물관','The museum is closed.','박물관이 닫혔어요.'],['bank','뱅크','은행','I go to the bank.','저는 은행에 가요.'],['hospital','하스피틀','병원','The hospital is near.','병원은 가까워요.'],['pharmacy','파머시','약국','Is there a pharmacy?','약국이 있나요?'],['store','스토어','가게','The store is open.','가게가 열려 있어요.'],['market','마켓','시장','I buy fruit at the market.','저는 시장에서 과일을 사요.'],['beach','비치','해변','We go to the beach.','우리는 해변에 가요.'],['mountain','마운튼','산','The mountain is high.','산이 높아요.'],['river','리버','강','The river is long.','강이 길어요.'],['camera','캐머러','카메라','I have a camera.','저는 카메라가 있어요.'],['money','머니','돈','I have no money.','저는 돈이 없어요.'],['card','카드','카드','I will use my card.','카드를 쓸게요.'],['gate','게이트','탑승구, 문','Go to gate three.','3번 탑승구로 가세요.'],['seat','씻','좌석','This is my seat.','여기는 제 자리예요.'],['city','씨티','도시','Seoul is a big city.','서울은 큰 도시예요.']],
+ '가족':[['mother','머더','어머니','My mother is kind.','우리 어머니는 다정해요.'],['father','파더','아버지','My father cooks.','우리 아버지는 요리해요.'],['friend','프렌드','친구','She is my friend.','그녀는 제 친구예요.'],['baby','베이비','아기','The baby is sleeping.','아기가 자고 있어요.'],['sister','씨스터','언니, 누나, 여동생','I have a sister.','저는 여자 형제가 있어요.'],['brother','브라더','형, 오빠, 남동생','My brother is tall.','제 남자 형제는 키가 커요.'],['family','패밀리','가족','I love my family.','저는 우리 가족을 사랑해요.'],['parents','페어런츠','부모님','My parents are busy.','부모님은 바쁘세요.'],['grandmother','그랜드머더','할머니','My grandmother is well.','할머니는 건강하세요.'],['grandfather','그랜드파더','할아버지','My grandfather reads.','할아버지는 책을 읽으세요.'],['son','썬','아들','He is my son.','그는 제 아들이에요.'],['daughter','도터','딸','She is my daughter.','그녀는 제 딸이에요.'],['husband','허즈번드','남편','This is my husband.','이 사람은 제 남편이에요.'],['wife','와이프','아내','This is my wife.','이 사람은 제 아내예요.'],['uncle','엉클','삼촌, 아저씨','My uncle is funny.','우리 삼촌은 재미있어요.'],['aunt','앤트','이모, 고모, 숙모','My aunt is a nurse.','우리 이모는 간호사예요.'],['cousin','커즌','사촌','I have a cousin.','저는 사촌이 있어요.'],['child','차일드','아이, 자녀','The child is happy.','그 아이는 행복해요.'],['grandson','그랜드썬','손자','My grandson is five.','제 손자는 다섯 살이에요.'],['granddaughter','그랜드도터','손녀','My granddaughter is cute.','제 손녀는 귀여워요.'],['man','맨','남자','The man is tall.','그 남자는 키가 커요.'],['woman','우먼','여자','The woman is my boss.','그 여자분은 제 상사예요.'],['boy','보이','남자아이','The boy is running.','남자아이가 달리고 있어요.'],['girl','걸','여자아이','The girl is singing.','여자아이가 노래하고 있어요.'],['adult','어덜트','어른','I am an adult.','저는 어른이에요.'],['birth','버쓰','출생, 탄생','What is your date of birth?','생년월일이 어떻게 되세요?'],['twin','트윈','쌍둥이','She is my twin.','그녀는 제 쌍둥이예요.'],['nephew','네퓨','남자 조카','My nephew is three.','제 조카는 세 살이에요.'],['niece','니스','여자 조카','My niece likes dolls.','제 조카는 인형을 좋아해요.'],['couple','커플','부부, 연인','They are a nice couple.','그들은 좋은 부부예요.'],['wedding','웨딩','결혼식','The wedding is on Sunday.','결혼식은 일요일이에요.'],['pet','펫','반려동물','Do you have a pet?','반려동물을 키우세요?'],['dog','도그','개','My dog is small.','우리 개는 작아요.'],['cat','캣','고양이','The cat is sleeping.','고양이가 자고 있어요.'],['love','러브','사랑하다','I love you.','사랑해요.'],['live','리브','살다','I live in Busan.','저는 부산에 살아요.'],['young','영','젊은, 어린','He is young.','그는 젊어요.'],['old','올드','나이 든, 오래된','My dog is old.','우리 개는 늙었어요.'],['tall','톨','키가 큰','My brother is tall.','제 형은 키가 커요.'],['short','쇼트','키가 작은, 짧은','I am short.','저는 키가 작아요.'],['cute','큐트','귀여운','The baby is cute.','아기가 귀여워요.'],['pretty','프리티','예쁜','Your dress is pretty.','옷이 예쁘네요.'],['handsome','핸섬','잘생긴','He is handsome.','그는 잘생겼어요.'],['together','투게더','함께','We eat together.','우리는 함께 먹어요.'],['relative','렐러티브','친척','I visit my relatives.','저는 친척을 방문해요.'],['single','씽글','미혼의','I am single.','저는 미혼이에요.'],['married','매리드','결혼한','She is married.','그녀는 결혼했어요.'],['bride','브라이드','신부','The bride is happy.','신부가 행복해요.'],['groom','그룸','신랑','The groom is smiling.','신랑이 웃고 있어요.'],['marry','매리','결혼하다','Will you marry me?','저와 결혼해 줄래요?']],
+ '숫자':[['one','원','하나 (1)','One coffee, please.','커피 하나 주세요.'],['two','투','둘 (2)','I have two bags.','저는 가방이 두 개예요.'],['three','쓰리','셋 (3)','Three tickets, please.','표 세 장 주세요.'],['four','포','넷 (4)','We are four.','우리는 네 명이에요.'],['five','파이브','다섯 (5)','It is five dollars.','5달러예요.'],['ten','텐','열 (10)','Wait ten minutes.','10분 기다리세요.'],['zero','지로우','영 (0)','The number is zero.','숫자는 0이에요.'],['six','씩스','여섯 (6)','It is six o\'clock.','6시예요.'],['seven','쎄븐','일곱 (7)','I have seven books.','저는 책이 일곱 권 있어요.'],['eight','에잇','여덟 (8)','I get up at eight.','저는 8시에 일어나요.'],['nine','나인','아홉 (9)','Nine people are here.','아홉 명이 여기 있어요.'],['eleven','일레븐','열하나 (11)','He is eleven.','그는 열한 살이에요.'],['twelve','트웰브','열둘 (12)','Lunch is at twelve.','점심은 12시예요.'],['thirteen','써틴','열셋 (13)','She is thirteen.','그녀는 열세 살이에요.'],['fifteen','피프틴','열다섯 (15)','Wait fifteen minutes.','15분 기다리세요.'],['twenty','트웬티','스물 (20)','I am twenty.','저는 스무 살이에요.'],['thirty','써티','서른 (30)','It is thirty dollars.','30달러예요.'],['fifty','피프티','쉰 (50)','I need fifty dollars.','50달러가 필요해요.'],['hundred','헌드러드','백 (100)','One hundred dollars, please.','100달러입니다.'],['thousand','싸우전드','천 (1,000)','It is one thousand won.','천 원이에요.'],['fourteen','포틴','열넷 (14)','He is fourteen.','그는 열네 살이에요.'],['sixteen','씩스틴','열여섯 (16)','I have sixteen books.','저는 책이 16권 있어요.'],['seventeen','쎄븐틴','열일곱 (17)','She is seventeen.','그녀는 열일곱 살이에요.'],['eighteen','에이틴','열여덟 (18)','I am eighteen.','저는 열여덟 살이에요.'],['nineteen','나인틴','열아홉 (19)','Bus nineteen is here.','19번 버스가 왔어요.'],['forty','포티','마흔 (40)','It is forty dollars.','40달러예요.'],['sixty','씩스티','예순 (60)','My mother is sixty.','어머니는 예순이에요.'],['seventy','쎄븐티','일흔 (70)','He is seventy.','그는 일흔이에요.'],['eighty','에이티','여든 (80)','She is eighty.','그녀는 여든이에요.'],['ninety','나인티','아흔 (90)','Wait ninety seconds.','90초 기다리세요.'],['million','밀리언','백만','One million won.','백만 원이에요.'],['first','퍼스트','첫 번째','This is my first trip.','이번이 첫 여행이에요.'],['third','써드','세 번째','I live on the third floor.','저는 3층에 살아요.'],['fourth','포쓰','네 번째','It is the fourth door.','네 번째 문이에요.'],['fifth','피프쓰','다섯 번째','Go to the fifth floor.','5층으로 가세요.'],['sixth','씩스쓰','여섯 번째','Today is June sixth.','오늘은 6월 6일이에요.'],['last','라스트','마지막','This is the last bus.','이게 막차예요.'],['half','해프','절반','Half, please.','반만 주세요.'],['quarter','쿼터','4분의 1, 15분','It is a quarter past two.','2시 15분이에요.'],['double','더블','두 배, 2인용','A double room, please.','2인실 주세요.'],['once','원스','한 번','Read it once.','한 번 읽어 보세요.'],['twice','트와이스','두 번','I call twice a week.','일주일에 두 번 전화해요.'],['number','넘버','숫자, 번호','What is your number?','번호가 어떻게 되세요?'],['count','카운트','세다','Count to ten.','열까지 세어 보세요.'],['plus','플러스','더하기','One plus one is two.','1 더하기 1은 2예요.'],['minus','마이너스','빼기','Five minus two is three.','5 빼기 2는 3이에요.'],['many','메니','(수가) 많은','I have many friends.','저는 친구가 많아요.'],['few','퓨','(수가) 적은, 몇','Wait a few minutes.','몇 분 기다리세요.'],['dozen','더즌','12개 묶음','A dozen eggs, please.','달걀 열두 개 주세요.'],['pair','페어','한 쌍, 한 켤레','I need a pair of socks.','양말 한 켤레가 필요해요.']],
+ '시간':[['today','터데이','오늘','I am busy today.','저는 오늘 바빠요.'],['tomorrow','터마로우','내일','See you tomorrow.','내일 봐요.'],['yesterday','예스터데이','어제','I was home yesterday.','어제 집에 있었어요.'],['morning','모닝','아침','I run in the morning.','저는 아침에 달려요.'],['night','나잇','밤','Good night.','잘 자요.'],['now','나우','지금','Let us go now.','지금 갑시다.'],['time','타임','시간, 시각','What time is it?','몇 시예요?'],['hour','아워','한 시간','Wait one hour.','한 시간 기다리세요.'],['minute','미닛','분','Just a minute.','잠깐만요.'],['second','쎄컨드','초','Wait a second.','잠시만요.'],['day','데이','하루, 날','It is a nice day.','좋은 날이에요.'],['week','위크','주, 일주일','See you next week.','다음 주에 봐요.'],['month','먼쓰','달, 월','I stay for one month.','저는 한 달 머물러요.'],['year','이어','해, 년','Happy New Year!','새해 복 많이 받으세요!'],['weekend','위켄드','주말','Have a good weekend.','좋은 주말 보내세요.'],['noon','눈','정오, 낮 12시','Let\'s meet at noon.','정오에 만나요.'],['early','얼리','일찍','I get up early.','저는 일찍 일어나요.'],['late','레이트','늦은, 늦게','Don\'t be late.','늦지 마세요.'],['Monday','먼데이','월요일','Today is Monday.','오늘은 월요일이에요.'],['Sunday','썬데이','일요일','I rest on Sunday.','저는 일요일에 쉬어요.'],['Tuesday','튜즈데이','화요일','See you on Tuesday.','화요일에 봐요.'],['Wednesday','웬즈데이','수요일','Today is Wednesday.','오늘은 수요일이에요.'],['Thursday','써즈데이','목요일','I am free on Thursday.','목요일에 시간 있어요.'],['Friday','프라이데이','금요일','I love Friday.','저는 금요일이 좋아요.'],['Saturday','쎄터데이','토요일','We meet on Saturday.','우리는 토요일에 만나요.'],['January','재뉴어리','1월','January is cold.','1월은 추워요.'],['February','페브루어리','2월','February is short.','2월은 짧아요.'],['March','마치','3월','School starts in March.','학교는 3월에 시작해요.'],['April','에이프럴','4월','It rains in April.','4월에는 비가 와요.'],['May','메이','5월','My birthday is in May.','제 생일은 5월이에요.'],['June','준','6월','June is warm.','6월은 따뜻해요.'],['July','줄라이','7월','July is hot.','7월은 더워요.'],['August','오거스트','8월','I travel in August.','저는 8월에 여행해요.'],['September','셉템버','9월','September is cool.','9월은 시원해요.'],['October','악토버','10월','October is nice.','10월은 날씨가 좋아요.'],['November','노벰버','11월','It is windy in November.','11월에는 바람이 불어요.'],['December','디셈버','12월','It snows in December.','12월에는 눈이 와요.'],['date','데이트','날짜','What is the date today?','오늘 며칠이에요?'],['calendar','캘린더','달력','Check the calendar.','달력을 확인하세요.'],['clock','클락','시계 (벽·탁상)','The clock is slow.','시계가 느려요.'],['watch','워치','손목시계','This is a new watch.','이건 새 손목시계예요.'],['moment','모우먼트','잠깐, 순간','One moment, please.','잠시만 기다려 주세요.'],['soon','쑨','곧','He will come soon.','그는 곧 올 거예요.'],['later','레이터','나중에','I will call later.','나중에 전화할게요.'],['always','올웨이즈','항상','I always walk.','저는 항상 걸어요.'],['often','오픈','자주','I often cook.','저는 자주 요리해요.'],['sometimes','썸타임즈','가끔','I sometimes run.','저는 가끔 달려요.'],['never','네버','절대 ~않다','I never smoke.','저는 절대 담배를 안 피워요.'],['before','비포','~전에','Wash your hands before dinner.','저녁 전에 손을 씻으세요.'],['after','애프터','~후에','I rest after work.','저는 일 끝나고 쉬어요.']],
+ '날씨':[['weather','웨더','날씨','The weather is nice.','날씨가 좋아요.'],['sunny','써니','화창한','It is sunny today.','오늘은 화창해요.'],['cloudy','클라우디','흐린','It is cloudy.','날씨가 흐려요.'],['rainy','레이니','비 오는','I like rainy days.','저는 비 오는 날이 좋아요.'],['snowy','스노위','눈 오는','It is a snowy day.','눈 오는 날이에요.'],['windy','윈디','바람 부는','It is windy outside.','밖에 바람이 불어요.'],['hot','핫','더운, 뜨거운','It is very hot.','아주 더워요.'],['cold','콜드','추운, 차가운','I am cold.','저는 추워요.'],['warm','웜','따뜻한','It is warm today.','오늘은 따뜻해요.'],['cool','쿨','시원한','The air is cool.','공기가 시원해요.'],['rain','레인','비','The rain stopped.','비가 그쳤어요.'],['snow','스노우','눈','I like snow.','저는 눈을 좋아해요.'],['cloud','클라우드','구름','Look at that cloud.','저 구름을 보세요.'],['sun','썬','해, 태양','The sun is bright.','해가 밝아요.'],['sky','스카이','하늘','The sky is blue.','하늘이 파래요.'],['umbrella','엄브렐러','우산','Take an umbrella.','우산을 가져가세요.'],['spring','스프링','봄','I love spring.','저는 봄을 아주 좋아해요.'],['summer','써머','여름','Summer is hot.','여름은 더워요.'],['fall','폴','가을','Fall is cool.','가을은 시원해요.'],['winter','윈터','겨울','Winter is cold.','겨울은 추워요.'],['fog','포그','안개','The fog is thick.','안개가 짙어요.'],['foggy','포기','안개 낀','It is foggy today.','오늘은 안개가 꼈어요.'],['storm','스톰','폭풍','A storm is coming.','폭풍이 오고 있어요.'],['stormy','스토미','폭풍우 치는','It is a stormy night.','폭풍우 치는 밤이에요.'],['thunder','썬더','천둥','I heard thunder.','천둥소리를 들었어요.'],['lightning','라이트닝','번개','Look at the lightning.','번개를 보세요.'],['rainbow','레인보우','무지개','I see a rainbow.','무지개가 보여요.'],['temperature','템퍼러처','기온, 온도','The temperature is low.','기온이 낮아요.'],['degree','디그리','(온도) 도','It is ten degrees.','10도예요.'],['forecast','포캐스트','일기예보','Check the forecast.','일기예보를 확인하세요.'],['season','씨즌','계절','What season do you like?','어떤 계절을 좋아하세요?'],['dry','드라이','건조한','The air is dry.','공기가 건조해요.'],['wet','웻','젖은','My shoes are wet.','신발이 젖었어요.'],['humid','휴미드','습한','It is humid in summer.','여름에는 습해요.'],['freezing','프리징','몹시 추운','It is freezing outside.','밖이 몹시 추워요.'],['chilly','칠리','쌀쌀한','It is chilly tonight.','오늘 밤은 쌀쌀해요.'],['breeze','브리즈','산들바람','I feel a nice breeze.','기분 좋은 산들바람이 불어요.'],['shower','샤워','소나기','There was a short shower.','잠깐 소나기가 왔어요.'],['typhoon','타이푼','태풍','A typhoon is near.','태풍이 가까이 왔어요.'],['dust','더스트','먼지','There is a lot of dust.','먼지가 많아요.'],['moon','문','달 (하늘)','The moon is round.','달이 둥글어요.'],['star','스타','별','I see a star.','별이 하나 보여요.'],['air','에어','공기','The air is clean.','공기가 깨끗해요.'],['puddle','퍼들','물웅덩이','Don\'t step in the puddle.','웅덩이를 밟지 마세요.'],['raincoat','레인코트','비옷','Wear a raincoat.','비옷을 입으세요.'],['boots','부츠','장화, 부츠','I wear boots.','저는 부츠를 신어요.'],['gloves','글러브즈','장갑','Where are my gloves?','제 장갑 어디 있어요?'],['scarf','스카프','목도리','This scarf is warm.','이 목도리는 따뜻해요.'],['sunglasses','썬글래씨즈','선글라스','I need sunglasses.','선글라스가 필요해요.'],['heat','히트','더위, 열기','I don\'t like the heat.','저는 더위를 싫어해요.']],
+ '집과 생활':[['house','하우스','집 (건물)','This is my house.','여기가 우리 집이에요.'],['home','홈','집, 가정','I am at home.','저는 집에 있어요.'],['door','도어','문','Close the door.','문을 닫아 주세요.'],['window','윈도우','창문','Open the window.','창문을 열어 주세요.'],['bed','베드','침대','The bed is soft.','침대가 푹신해요.'],['chair','체어','의자','Sit on the chair.','의자에 앉으세요.'],['desk','데스크','책상','My desk is small.','제 책상은 작아요.'],['sofa','쏘우파','소파','The cat is on the sofa.','고양이가 소파 위에 있어요.'],['kitchen','키친','부엌','Mom is in the kitchen.','엄마는 부엌에 계세요.'],['bathroom','배쓰룸','욕실, 화장실','Where is the bathroom?','화장실이 어디예요?'],['TV','티비','텔레비전','I watch TV.','저는 텔레비전을 봐요.'],['phone','폰','전화기','This is my phone.','이것은 제 전화기예요.'],['computer','컴퓨터','컴퓨터','I use a computer.','저는 컴퓨터를 써요.'],['key','키','열쇠','Where is my key?','제 열쇠는 어디 있어요?'],['towel','타월','수건','I need a towel.','수건이 필요해요.'],['clean','클린','청소하다','I clean my room.','저는 방을 청소해요.'],['wash','워시','씻다','Wash your hands.','손을 씻으세요.'],['cook','쿡','요리하다','I cook dinner.','저는 저녁을 요리해요.'],['sleep','슬립','자다','I sleep at eleven.','저는 11시에 자요.'],['read','리드','읽다','I read a book.','저는 책을 읽어요.'],['apartment','어파트먼트','아파트','I live in an apartment.','저는 아파트에 살아요.'],['floor','플로어','바닥, 층','The floor is clean.','바닥이 깨끗해요.'],['wall','월','벽','The picture is on the wall.','그림이 벽에 있어요.'],['roof','루프','지붕','The roof is red.','지붕이 빨개요.'],['stairs','스테어즈','계단','Use the stairs.','계단을 이용하세요.'],['elevator','엘리베이터','승강기','Where is the elevator?','엘리베이터가 어디예요?'],['garden','가든','정원','She has a small garden.','그녀는 작은 정원이 있어요.'],['yard','야드','마당','The kids play in the yard.','아이들이 마당에서 놀아요.'],['bedroom','베드룸','침실','My bedroom is warm.','제 침실은 따뜻해요.'],['living room','리빙 룸','거실','We sit in the living room.','우리는 거실에 앉아 있어요.'],['toilet','토일럿','변기, 화장실','The toilet is broken.','변기가 고장 났어요.'],['sink','씽크','세면대, 싱크대','The dishes are in the sink.','그릇이 싱크대에 있어요.'],['mirror','미러','거울','Look in the mirror.','거울을 보세요.'],['lamp','램프','전등','Turn on the lamp.','전등을 켜세요.'],['light','라이트','불, 빛','Turn off the light.','불을 꺼 주세요.'],['fan','팬','선풍기','Turn on the fan.','선풍기를 켜세요.'],['heater','히터','난방기','The heater is on.','난방기가 켜져 있어요.'],['fridge','프리지','냉장고','The milk is in the fridge.','우유는 냉장고에 있어요.'],['stove','스토브','가스레인지','The pot is on the stove.','냄비가 가스레인지 위에 있어요.'],['oven','오븐','오븐','The bread is in the oven.','빵이 오븐에 있어요.'],['closet','클라짓','옷장','My coat is in the closet.','제 외투는 옷장에 있어요.'],['drawer','드로어','서랍','Open the drawer.','서랍을 여세요.'],['shelf','셸프','선반','The book is on the shelf.','책이 선반에 있어요.'],['blanket','블랭킷','담요','I need a blanket.','담요가 필요해요.'],['pillow','필로우','베개','This pillow is soft.','이 베개는 푹신해요.'],['soap','쏘우프','비누','Use soap.','비누를 쓰세요.'],['toothbrush','투쓰브러시','칫솔','This is my toothbrush.','이것은 제 칫솔이에요.'],['trash','트래쉬','쓰레기','Take out the trash.','쓰레기를 내다 버리세요.'],['laundry','런드리','빨래','I do the laundry.','저는 빨래를 해요.'],['broom','브룸','빗자루','Where is the broom?','빗자루가 어디 있어요?']]
 };
 
 const ITEMS = {};
@@ -221,6 +535,45 @@ Object.values(WORDS).forEach((list,t)=>list.forEach((a,i)=>{const id='w'+t+'-'+i
 
 // ---------- 화면별 구성 ----------
 // 다른 곳에 이미 있는 표현은 새로 만들지 않고 같은 항목을 함께 써요 (저장·기록 공유).
+// ---------- 문장 속 단어 뜻 ----------
+// 여기에 없고 단어 목록에도 없는 낱말은 '정보 없음'으로 안내해요. [발음, 뜻]
+const GLOSS={"a":["어","하나의 (명사 앞에 붙임)"],"about":["어바웃","~에 관해, 약"],"across":["어크로스","건너편에"],"address":["어드레스","주소"],"ahead":["어헤드","앞으로, 먼저"],"aisle":["아일","통로"],"all":["올","모두, 전부"],"allergic":["얼러직","알레르기가 있는"],"allergies":["앨러지즈","알레르기 (여러 개)"],"allowed":["얼라우드","허용된"],"almost":["올모우스트","거의"],"along":["얼롱","~을 따라"],"am":["앰","~이다, 있다 (I와 함께)"],"ambulance":["앰뷸런스","구급차"],"an":["언","하나의 (모음 소리 앞)"],"ankle":["앵클","발목"],"another":["어나더","다른, 또 하나의"],"any":["에니","어떤, 아무"],"anything":["에니씽","무엇이든, 아무것"],"appointment":["어포인트먼트","약속, 예약"],"are":["아","~이다, 있다 (you, they와 함께)"],"around":["어라운드","주위에, 돌아서"],"at":["앳","~에, ~에서"],"back":["백","뒤로, 돌아와 / 등, 허리"],"bad":["배드","나쁜, 안 좋은"],"baggage":["배기지","수하물, 짐"],"bags":["백즈","가방들"],"bandages":["밴디지즈","반창고, 붕대"],"battery":["배터리","배터리"],"be":["비","~이다, 있다"],"been":["빈","be의 과거분사 (지내 왔다)"],"behind":["비하인드","~ 뒤에"],"between":["비트윈","~ 사이에"],"big":["빅","큰"],"black":["블랙","검은색"],"block":["블록","길과 길 사이 구역, 블록"],"blocks":["블록스","블록 (여러 개)"],"blood":["블러드","피"],"both":["보우쓰","둘 다"],"breaking":["브레이킹","끊어지는, 깨지는"],"breath":["브레쓰","숨"],"bring":["브링","가져오다, 데려오다"],"broken":["브로우큰","고장 난, 깨진"],"building":["빌딩","건물"],"busy":["비지","바쁜"],"buy":["바이","사다"],"by":["바이","~로, ~ 옆에"],"call":["콜","전화하다, 부르다 / 전화"],"called":["콜드","전화했다"],"calling":["콜링","전화하고 있는"],"can":["캔","~할 수 있다"],"cannot":["캔낫","~할 수 없다"],"care":["케어","돌봄, 조심"],"cash":["캐시","현금"],"cashier":["캐쉬어","계산원, 계산대 직원"],"change":["체인지","바꾸다, 갈아타다 / 잔돈"],"cheaper":["치퍼","더 싼"],"check":["첵","확인하다, (짐을) 부치다"],"check-in":["체크 인","체크인, 탑승·투숙 수속"],"checks":["첵스","계산서 (여러 장)"],"claim":["클레임","찾아감 (baggage claim은 짐 찾는 곳)"],"close":["클로우스","가까운 / (클로우즈) 닫다"],"color":["컬러","색"],"come":["컴","오다"],"conditioner":["컨디셔너","조절 장치 (air conditioner는 에어컨)"],"connection":["커넥션","연결"],"cough":["코프","기침"],"could":["쿠드","~해 주시겠어요, ~할 수 있었다"],"course":["코스","과정 (of course는 물론)"],"credit":["크레딧","신용"],"cross":["크로스","건너다"],"cut":["컷","베다, 자르다"],"dead":["데드","죽은, (전원이) 꺼진"],"deciding":["디싸이딩","결정하고 있는"],"deep":["딥","깊은"],"delayed":["딜레이드","지연된"],"delicious":["딜리셔스","맛있는"],"dessert":["디저트","디저트, 후식"],"did":["디드","do의 과거형 (했다)"],"discount":["디스카운트","할인"],"dizzy":["디지","어지러운"],"do":["두","하다 / 질문을 만드는 말"],"doctor":["닥터","의사"],"does":["더즈","do의 형태 (he, it과 함께)"],"don't":["돈트","~하지 않다, ~하지 마"],"done":["던","다 된, 익은"],"down":["다운","아래로"],"downtown":["다운타운","시내"],"eat":["잇","먹다"],"effects":["이펙츠","효과, 영향 (side effects는 부작용)"],"english":["잉글리시","영어"],"everything":["에브리씽","모든 것"],"exchange":["익스체인지","교환하다, 환전하다"],"expensive":["익스펜시브","비싼"],"eyes":["아이즈","눈 (두 눈)"],"far":["파","먼"],"fee":["피","요금"],"feel":["필","느끼다, (몸 상태가) ~하다"],"fever":["피버","열"],"find":["파인드","찾다"],"finger":["핑거","손가락"],"fits":["핏츠","(크기가) 맞다"],"fitting":["피팅","입어 보기 (fitting room은 탈의실)"],"for":["포","~을 위해, ~동안"],"forget":["퍼겟","잊다"],"forward":["포워드","앞으로 (look forward to는 ~을 기대하다)"],"free":["프리","시간이 있는, 무료의"],"from":["프럼","~에서, ~부터"],"front":["프런트","앞"],"full":["풀","배부른, 가득 찬"],"fun":["펀","재미, 재미있는"],"get":["겟","얻다, 받다, 도착하다"],"gift":["기프트","선물"],"give":["기브","주다"],"go":["고우","가다"],"goes":["고우즈","가다 (he, it과 함께)"],"going":["고잉","가고 있는, 되어 가는"],"got":["갓","받았다, 도착했다"],"green":["그린","초록색"],"had":["해드","have의 과거형 (가졌다, 보냈다)"],"hall":["홀","큰 건물, 홀 (City Hall은 시청)"],"hang":["행","걸다 (hang up은 전화를 끊다)"],"has":["해즈","가지고 있다 (he, it과 함께)"],"have":["해브","가지고 있다, 먹다"],"he":["히","그 (남자)"],"headache":["헤드에이크","두통"],"hear":["히어","듣다, 들리다"],"heard":["허드","들었다"],"her":["허","그녀를, 그녀의"],"here":["히어","여기"],"him":["힘","그를"],"hold":["홀드","잡다 (hold on은 기다리다)"],"holidays":["할러데이즈","연휴, 휴일"],"how":["하우","어떻게, 얼마나"],"hurt":["허트","아프다, 다치다"],"hurts":["허츠","아프다 (it, 한 부위와 함께)"],"i":["아이","나, 저"],"i'd":["아이드","I would의 줄임말"],"i'm":["아임","I am의 줄임말 (저는 ~이에요)"],"in":["인","~안에, ~에"],"included":["인클루디드","포함된"],"information":["인포메이션","정보, 안내"],"instead":["인스테드","대신에"],"insurance":["인슈어런스","보험"],"inviting":["인바이팅","초대하는 것"],"is":["이즈","~이다, 있다 (he, it과 함께)"],"it":["잇","그것 (날씨·시간 앞에서는 뜻 없이 씀)"],"it's":["잇츠","it is의 줄임말"],"just":["저스트","그냥, 방금, 단지"],"keep":["킵","유지하다, 계속하다"],"knee":["니","무릎"],"know":["노우","알다"],"korea":["코리아","한국"],"larger":["라저","더 큰"],"leave":["리브","떠나다, 남기다, 두고 가다"],"let":["렛","~하게 해 주다"],"let's":["렛츠","~합시다"],"like":["라이크","좋아하다 / ~처럼"],"line":["라인","줄, 전화선"],"little":["리틀","조금, 작은"],"long":["롱","긴, 오랜"],"look":["룩","보다, ~해 보이다"],"looking":["루킹","보고 있는 (look for는 찾다)"],"looks":["룩스","~해 보이다"],"lost":["로스트","길을 잃은, 잃어버렸다"],"lot":["랏","많음 (parking lot은 주차장)"],"louder":["라우더","더 크게"],"low":["로우","낮은, 적은"],"main":["메인","주요한"],"make":["메이크","만들다, ~하게 하다"],"maybe":["메이비","아마, 어쩌면"],"me":["미","나를, 저에게"],"meal":["밀","식사"],"meals":["밀즈","식사 (여러 끼)"],"medicine":["메디슨","약"],"medium":["미디엄","중간 (크기)"],"meeting":["미팅","회의, 만남"],"message":["메시지","메시지, 전할 말"],"minutes":["미닛츠","분 (여러 분)"],"miss":["미스","그리워하다, 놓치다"],"missed":["미스트","놓쳤다, 못 받았다"],"more":["모어","더, 더 많은"],"movie":["무비","영화"],"much":["머치","많은, 많이"],"my":["마이","나의"],"napkins":["냅킨즈","냅킨"],"near":["니어","가까이에"],"need":["니드","필요하다"],"new":["뉴","새로운"],"next":["넥스트","다음의"],"nose":["노우즈","코"],"not":["낫","~아니다"],"o'clock":["어클락","~시 (정각)"],"of":["오브","~의"],"off":["오프","떨어져, (차에서) 내려"],"on":["온","~위에, ~에"],"onions":["어니언즈","양파"],"open":["오우펀","열다, 열려 있는"],"or":["오어","또는"],"order":["오더","주문하다, 주문"],"our":["아워","우리의"],"out":["아웃","밖으로"],"painkillers":["페인킬러즈","진통제"],"parking":["파킹","주차"],"party":["파티","파티"],"password":["패스워드","비밀번호"],"pay":["페이","돈을 내다"],"peanuts":["피넛츠","땅콩"],"photos":["포토즈","사진"],"pick":["픽","고르다 (pick up은 데리러 가다)"],"picture":["픽처","사진, 그림"],"plans":["플랜즈","계획"],"plenty":["플렌티","많음, 충분함"],"police":["펄리스","경찰"],"prescription":["프리스크립션","처방전"],"pressure":["프레셔","압력 (blood pressure는 혈압)"],"price":["프라이스","가격"],"problem":["프라블럼","문제"],"ready":["레디","준비된"],"really":["리얼리","정말로"],"receipt":["리씻","영수증"],"recommend":["레커멘드","추천하다"],"refill":["리필","다시 채움, 리필"],"refund":["리펀드","환불"],"repeat":["리핏","반복하다"],"rest":["레스트","휴식"],"restroom":["레스트룸","화장실"],"running":["러닝","달리는 (running late는 늦어지는)"],"runny":["러니","(콧물이) 흐르는"],"sale":["쎄일","할인 판매"],"salty":["쏠티","짠"],"same":["쎄임","같은 것"],"say":["쎄이","말하다"],"school":["스쿨","학교"],"see":["씨","보다, 만나다"],"send":["쎈드","보내다"],"seoul":["서울","서울"],"separate":["쎄퍼럿","따로따로의"],"shall":["쉘","~할까요"],"share":["셰어","나누다"],"she":["쉬","그녀"],"shoes":["슈즈","신발"],"should":["슈드","~해야 하다, ~하는 게 좋다"],"show":["쇼우","보여 주다"],"sick":["씩","아픈, 속이 안 좋은"],"side":["싸이드","옆, 쪽 (side effects는 부작용)"],"since":["씬스","~부터"],"size":["싸이즈","크기, 치수"],"sleepy":["슬리피","졸린"],"slowly":["슬로울리","천천히"],"small":["스몰","작은"],"smaller":["스몰러","더 작은"],"so":["쏘우","그렇게, 아주"],"socks":["싹스","양말"],"sold":["쏠드","팔린 (sold out은 품절)"],"some":["썸","약간의, 몇몇의"],"sore":["쏘어","따가운, 아픈"],"sounds":["싸운즈","~하게 들리다"],"speak":["스피크","말하다"],"speaking":["스피킹","말하고 있는"],"spell":["스펠","철자를 말하다"],"spicy":["스파이시","매운"],"stain":["스테인","얼룩"],"stay":["스테이","머무르다"],"steak":["스테이크","스테이크"],"still":["스틸","아직"],"stomach":["스터먹","배, 위"],"stop":["스탑","멈추다, 정류장"],"stores":["스토어즈","가게들"],"sure":["슈어","물론, 확실한"],"swollen":["스월른","부은"],"take":["테이크","가지고 가다, 타다, (약을) 먹다"],"takes":["테익스","(시간이) 걸리다"],"taking":["테이킹","먹고 있는, 가져가는"],"talk":["토크","말하다, 이야기하다"],"talking":["토킹","이야기하는 것"],"tax":["택스","세금"],"tell":["텔","말해 주다"],"text":["텍스트","문자를 보내다"],"thank":["땡크","감사하다"],"that":["댓","저것, 그것"],"the":["더","그 (정해진 것 앞에 붙임)"],"then":["덴","그때, 그러면"],"there":["데어","거기, 저기"],"these":["디즈","이것들"],"they":["데이","그들"],"think":["씽크","생각하다"],"this":["디스","이것, 이"],"throat":["쓰로우트","목구멍"],"times":["타임즈","~번, 횟수"],"tired":["타이어드","피곤한"],"to":["투","~로, ~하기"],"tonight":["터나잇","오늘 밤"],"too":["투","너무, ~도"],"toothache":["투쎄이크","치통"],"touch":["터치","만지다, 연락"],"towels":["타월즈","수건 (여러 장)"],"traffic":["트래픽","교통"],"trains":["트레인즈","기차, 지하철 (여러 대)"],"treat":["트릿","한턱, 대접"],"try":["트라이","해 보다, 입어 보다"],"turn":["턴","돌다"],"twisted":["트위스티드","삐었다"],"under":["언더","~아래에, ~이름으로"],"up":["업","위로"],"use":["유즈","사용하다"],"vacation":["베케이션","휴가, 방학"],"very":["베리","아주"],"visiting":["비지팅","방문하는"],"voice":["보이스","목소리"],"waiter":["웨이터","종업원"],"waiting":["웨이팅","기다리는"],"wake":["웨이크","깨다, 깨우다"],"walk":["워크","걷다"],"walk-in":["워크 인","예약 없이 온 사람"],"want":["원트","원하다"],"was":["워즈","~였다"],"way":["웨이","길, 방향, 방법"],"we":["위","우리"],"wear":["웨어","입다"],"well":["웰","잘"],"what":["왓","무엇"],"when":["웬","언제"],"where":["웨어","어디"],"which":["위치","어느"],"who":["후","누구"],"why":["와이","왜"],"wi-fi":["와이파이","와이파이 (무선 인터넷)"],"will":["윌","~할 것이다"],"with":["위드","~와 함께, ~로"],"wonderful":["원더풀","훌륭한"],"work":["워크","일하다, (시간이) 맞다"],"working":["워킹","일하는, 작동하는"],"works":["웍스","잘 맞다, 작동하다"],"worry":["워리","걱정하다"],"would":["우드","~하겠다, 정중한 표현"],"wrap":["랩","싸다, 포장하다"],"write":["라이트","쓰다"],"wrong":["롱","잘못된, 문제가 있는"],"years":["이어즈","해, 살"],"you":["유","당신"],"you're":["유어","you are의 줄임말"],"your":["유어","당신의"],"yourself":["유어셀프","당신 자신"],"cold":["콜드","감기 / 추운, 차가운"],"right":["라이트","오른쪽 / 맞는"],"left":["레프트","왼쪽 / 두고 왔다"],"light":["라이트","불, 빛, 신호등 / 가벼운"],"second":["쎄컨드","두 번째 / 초"],"watch":["워치","보다 / 손목시계"],"last":["라스트","마지막 / 지난"],"may":["메이","~해도 될까요 / 5월"],"date":["데이트","날짜 / 약속"],"park":["파크","공원 / 박(성)"],"old":["올드","나이가 ~인 / 늙은, 오래된"],"kind":["카인드","친절한 / 종류"],"clean":["클린","깨끗한 / 청소하다"],"mom":["맘","엄마"]};
+const WORD_RE=/Mr\.|Ms\.|[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
+const LOOK={};
+Object.values(ITEMS).forEach(x=>{if(x.type==='w')LOOK[x.en.toLowerCase()]=x.id;});
+{
+  // 예문은 앱에 있는 문장 중 그 단어가 든 가장 짧은 문장을 써요.
+  const sents=Object.values(ITEMS).filter(x=>x.type==='s').sort((a,b)=>a.en.length-b.en.length);
+  Object.entries(GLOSS).forEach(([w,[pron,ko]])=>{
+    const ex=sents.find(x=>(x.en.match(WORD_RE)||[]).some(t=>t.toLowerCase()===w));
+    if(!ex)return;
+    const id='g-'+w, en=w==='i'||w.startsWith("i'")?'I'+w.slice(1):['english','korea','seoul','wi-fi'].includes(w)?{english:'English',korea:'Korea',seoul:'Seoul','wi-fi':'Wi-Fi'}[w]:w;
+    ITEMS[id]={id,type:'w',en,pron,ko,ex:ex.en,exKo:ex.ko};
+    LOOK[w]=id;
+  });
+}
+// 문장의 낱말 하나하나를 누를 수 있게 만들어요.
+function tappable(text){
+  let out='',from=0;
+  text.replace(WORD_RE,(w,i)=>{out+=esc(text.slice(from,i))+`<button type="button" class="w" data-act="look" data-arg="${esc(w)}">${esc(w)}</button>`;from=i+w.length;return w;});
+  return out+esc(text.slice(from));
+}
+let looked=null, opener=null;
+function popup(){
+  const id=LOOK[looked.toLowerCase()], x=id&&ITEMS[id], saved=id&&data.saved.includes(id);
+  $('pop').innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="popWord">
+    <p class="en" id="popWord" lang="en">${esc(x?x.en:looked)}</p>`+(x
+    ?`<p class="pron">[${x.pron}]</p><p class="ko">${x.ko}</p><p class="sub">예문: <b lang="en">${esc(x.ex)}</b><br>${x.exKo}</p>
+      <div class="row">${btn('speak',id,'🔊 발음 듣기','primary')}${btn('lookSave',id,saved?'★ 저장됨':'☆ 복습장에 저장',saved?'on':'')}${btn('lookClose','','닫기')}</div>`
+    :`<p class="ko">단어 정보가 아직 없어요</p><div class="row">${btn('lookClose','','닫기')}</div>`)+'</div>';
+  $('pop').hidden=false;
+}
+function closePop(){
+  if($('pop').hidden)return;
+  $('pop').hidden=true;$('pop').innerHTML='';document.body.style.overflow='';
+  if(opener&&opener.isConnected)opener.focus({preventScroll:true});
+}
+
 const idOf=(type,en)=>Object.keys(ITEMS).find(id=>ITEMS[id].type===type&&ITEMS[id].en===en);
 const topicIds=name=>{
   const t=Object.keys(WORDS).indexOf(name);
@@ -234,19 +587,19 @@ const TALK={
    ['안부 묻고 답하기',[['🙋 질문','How are you?'],['💬 답변','I am fine.'],['↩️ 되묻기','How about you?']]],
    ['이름 묻고 답하기',[['🙋 질문','What is your name?'],['💬 답변','My name is Mina.']]],
    ['감사하고 답하기',[['🙂 감사','Thank you very much.'],['💬 답변',"You're welcome."]]]],
-  rest:['Hello!','Good morning.','Nice to meet you.','Where are you from?','I am from Korea.','See you again.','Goodbye!','Good afternoon.','Good evening.','Good night.','Long time no see.','Have a nice weekend.','Take care.']},
+  rest:['Hello!','Good morning.','Nice to meet you.','Where are you from?','I am from Korea.','See you again.','Goodbye!','Good afternoon.','Good evening.','Good night.','Long time no see.','Have a nice weekend.','Take care.','How have you been?','I have been well.','How is your family?','They are all good.','How was your weekend?','It was fun.','How old are you?','I am twenty years old.','What do you do?','I work at a bank.','Where do you live?','I live in Seoul.','Do you speak English?','Just a little.','How is it going?','Pretty good.','Please call me Jin.','This is my friend.','I have heard about you.','It was nice talking with you.','I am glad to be here.','Welcome to my home.','Thanks for inviting me.','Make yourself at home.','I have to go now.','Say hello to your mom.','I miss you.','Keep in touch.','Happy holidays!','Congratulations to you both.']},
  '식당에서 주문하기':{
   groups:[['추천 받고 주문하기',[['🙋 질문','What do you recommend?'],['➡️ 고른 뒤','I\'d like this, please.']]]],
-  rest:['A table for two, please.','Can I see the menu?','Water, please.',"I'd like a coffee, please.",'Is it spicy?','It is delicious.','Check, please.','Thank you for the meal.','Are you ready to order?','Yes, I am ready.','For here or to go?','To go, please.','Can I have a fork?','No onions, please.','Can I get more napkins?','Can I pay by card?','I am full.','This is not my order.']},
+  rest:['A table for two, please.','Can I see the menu?','Water, please.',"I'd like a coffee, please.",'Is it spicy?','It is delicious.','Check, please.','Thank you for the meal.','Are you ready to order?','Yes, I am ready.','For here or to go?','To go, please.','Can I have a fork?','No onions, please.','Can I get more napkins?','Can I pay by card?','I am full.','This is not my order.','How many people?','Three people, please.','Do you have a reservation?','Yes, under Kim.','Anything to drink?','Just water for me.','How would you like your steak?','Well done, please.','Is everything okay?','Yes, it is great.','Would you like dessert?','No, thanks. I am fine.','Excuse me, waiter.','I will have the same.','Can I have a clean fork?','This soup is cold.','It is too salty.','Not too spicy, please.','Can you bring some salt?','I am allergic to peanuts.','Does it have meat?','I don\'t eat pork.','Can we share this?','I am still deciding.','Can I get a refill?','Can you wrap this up?','Separate checks, please.','It is my treat.','Keep the change.','The food was wonderful.']},
  '여행하기':{
   groups:[
    ['길 묻고 답 듣기',[['🙋 질문','Where is the station?'],['💬 답변','Turn left.']]],
    ['호텔 도착해서',[['1️⃣ 예약 말하기','I have a reservation.'],['2️⃣ 여권 내기','Here is my passport.'],['3️⃣ 방 묻기','Where is my room?']]]],
-  rest:['Where is the airport?','Where is the exit?','Please call a taxi.','One ticket, please.','How much is this?','I am lost.','Can you help me?','What time is check-in?','It is at three o\'clock.','Can I leave my bags here?','Is breakfast included?','Can you take a picture for me?','Where can I buy a ticket?','What time does the train leave?','I lost my bag.']}
+  rest:['Where is the airport?','Where is the exit?','Please call a taxi.','One ticket, please.','How much is this?','I am lost.','Can you help me?','What time is check-in?','It is at three o\'clock.','Can I leave my bags here?','Is breakfast included?','Can you take a picture for me?','Where can I buy a ticket?','What time does the train leave?','I lost my bag.','May I see your passport?','Sure, here it is.','Why are you visiting?','I am here on vacation.','How long will you stay?','For one week.','Window or aisle seat?','Window seat, please.','Any bags to check?','Just this one.','Where is baggage claim?','My flight is delayed.','I missed my flight.','Where can I exchange money?','I would like to check in.','I would like to check out.','Can I have the room key?','The air conditioner is not working.','Can I get more towels?','What is the Wi-Fi password?','Please wake me up at seven.','Do you have a city map?','What should I see here?','How much is the entrance fee?','Are photos allowed here?','Please take me to this hotel.','Please stop here.','I left my phone in the taxi.','Please call the police.','I had a great trip.']}
 };
 
 // 묶음 밖에서 이어지는 질문과 답변 표시
-const QA={'Where are you from?':'🙋 질문','I am from Korea.':'💬 답변','Are you ready to order?':'🙋 질문','Yes, I am ready.':'💬 답변','For here or to go?':'🙋 질문','To go, please.':'💬 답변','Do you have this in black?':'🙋 질문','Yes, we do.':'💬 답변','What time do you close?':'🙋 질문','We close at nine.':'💬 답변','Is it far from here?':'🙋 질문','No, it is close.':'💬 답변','How long does it take?':'🙋 질문','It takes ten minutes.':'💬 답변','How can I get to the museum?':'🙋 질문','Take bus number five.':'💬 답변','What time is check-in?':'🙋 질문','It is at three o\'clock.':'💬 답변'};
+const QA={'How have you been?':'🙋 질문','I have been well.':'💬 답변','How is your family?':'🙋 질문','They are all good.':'💬 답변','How was your weekend?':'🙋 질문','It was fun.':'💬 답변','How old are you?':'🙋 질문','I am twenty years old.':'💬 답변','What do you do?':'🙋 질문','I work at a bank.':'💬 답변','Where do you live?':'🙋 질문','I live in Seoul.':'💬 답변','Do you speak English?':'🙋 질문','Just a little.':'💬 답변','How many people?':'🙋 질문','Three people, please.':'💬 답변','Do you have a reservation?':'🙋 질문','Yes, under Kim.':'💬 답변','Anything to drink?':'🙋 질문','Just water for me.':'💬 답변','How would you like your steak?':'🙋 질문','Well done, please.':'💬 답변','Is everything okay?':'🙋 질문','Yes, it is great.':'💬 답변','Would you like dessert?':'🙋 질문','No, thanks. I am fine.':'💬 답변','May I help you?':'🙋 질문','I am looking for shoes.':'💬 답변','What size do you wear?':'🙋 질문','I wear a medium.':'💬 답변','How does it look?':'🙋 질문','It looks great on you.':'💬 답변','Would you like a receipt?':'🙋 질문','Yes, please give me one.':'💬 답변','How would you like to pay?':'🙋 질문','With my credit card.':'💬 답변','Excuse me, where am I?':'🙋 질문','You are on Main Street.':'💬 답변','Which way is the park?':'🙋 질문','It is that way.':'💬 답변','Can I walk there?':'🙋 질문','Yes, it is five minutes.':'💬 답변','Which bus goes downtown?':'🙋 질문','The green bus does.':'💬 답변','Are you lost?':'🙋 질문','Yes, I need some help.':'💬 답변','May I see your passport?':'🙋 질문','Sure, here it is.':'💬 답변','Why are you visiting?':'🙋 질문','I am here on vacation.':'💬 답변','How long will you stay?':'🙋 질문','For one week.':'💬 답변','Window or aisle seat?':'🙋 질문','Window seat, please.':'💬 답변','Any bags to check?':'🙋 질문','Just this one.':'💬 답변','Do you have plans tonight?':'🙋 질문','No, I have no plans.':'💬 답변','Would you like to have lunch?':'🙋 질문','I would love to.':'💬 답변','Can you come to my party?':'🙋 질문','Of course I can.':'💬 답변','When are you free?':'🙋 질문','I am free on Friday.':'💬 답변','Is two o\'clock okay?':'🙋 질문','That works for me.':'💬 답변','Can we change the time?':'🙋 질문','No problem at all.':'💬 답변','Are you busy this afternoon?':'🙋 질문','Not really.':'💬 답변','Shall we have coffee?':'🙋 질문','That sounds nice.':'💬 답변','Is this Mr. Brown?':'🙋 질문','Yes, this is he.':'💬 답변','Can you talk now?':'🙋 질문','Yes, go on.':'💬 답변','When will she be back?':'🙋 질문','In about an hour.':'💬 답변','May I have your number?':'🙋 질문','It is on your phone.':'💬 답변','Can you hear me now?':'🙋 질문','Yes, I can hear you.':'💬 답변','Who do you want to talk to?':'🙋 질문','Ms. Park, please.':'💬 답변','Is Jane there?':'🙋 질문','Yes, she is here.':'💬 답변','Did you call me?':'🙋 질문','Yes, I did.':'💬 답변','Do you have an appointment?':'🙋 질문','No, I am a walk-in.':'💬 답변','How long have you been sick?':'🙋 질문','Since last night.':'💬 답변','Are you taking any medicine?':'🙋 질문','Yes, for blood pressure.':'💬 답변','Do you have any allergies?':'🙋 질문','No, I don\'t have any.':'💬 답변','Can you take a deep breath?':'🙋 질문','Okay, like this?':'💬 답변','What is wrong?':'🙋 질문','I have a headache.':'💬 답변','Where does it hurt?':'🙋 질문','It hurts here.':'💬 답변','Do you have cold medicine?':'🙋 질문','Yes, here you are.':'💬 답변','How should I take this?':'🙋 질문','Take it after meals.':'💬 답변','Are you free tomorrow?':'🙋 질문','Yes, I am free.':'💬 답변','What time shall we meet?':'🙋 질문','How about seven o\'clock?':'💬 답변','Where shall we meet?':'🙋 질문','Let\'s meet at the station.':'💬 답변','May I speak to Tom?':'🙋 질문','This is Tom speaking.':'💬 답변','Who is calling, please?':'🙋 질문','This is Mina.':'💬 답변','Can I leave a message?':'🙋 질문','Sure, go ahead.':'💬 답변','Where are you from?':'🙋 질문','I am from Korea.':'💬 답변','Are you ready to order?':'🙋 질문','Yes, I am ready.':'💬 답변','For here or to go?':'🙋 질문','To go, please.':'💬 답변','Do you have this in black?':'🙋 질문','Yes, we do.':'💬 답변','What time do you close?':'🙋 질문','We close at nine.':'💬 답변','Is it far from here?':'🙋 질문','No, it is close.':'💬 답변','How long does it take?':'🙋 질문','It takes ten minutes.':'💬 답변','How can I get to the museum?':'🙋 질문','Take bus number five.':'💬 답변','What time is check-in?':'🙋 질문','It is at three o\'clock.':'💬 답변'};
 
 // ---------- 저장 ----------
 const KEY='easyEnglish.v1';
@@ -295,15 +648,14 @@ const btn=(act,arg,label,cls='')=>`<button type="button" class="${cls}" data-act
 const isDone=id=>(dayLog()[ITEMS[id].type]).includes(id);
 function mark(id){document.querySelectorAll('[data-act="done"][data-arg="'+id+'"]').forEach(b=>{b.textContent='✓ 공부함';b.classList.add('on');});}
 
-function card(id,extra=''){
+function card(id,extra='',tap=false){
   const x=ITEMS[id];
   return `<div class="card">
-    <p class="en" lang="en">${esc(x.en)}</p><p class="pron">[${x.pron}]</p><p class="ko">${x.ko}</p>
+    <p class="en${tap?' tap':''}" lang="en">${tap?tappable(x.en):esc(x.en)}</p><p class="pron">[${x.pron}]</p><p class="ko">${x.ko}</p>
     ${x.note?`<p class="note">✏️ ${x.note}</p>`:''}
     ${x.use?`<p class="sub">💡 ${x.use}</p>`:''}
     ${x.ex?`<p class="sub">예문: <b lang="en">${esc(x.ex)}</b><br>${x.exKo}</p>`:''}
     <div class="row">${btn('speak',id,'🔊 발음 듣기','primary')}${x.ex?btn('speakEx',id,'🔊 예문 듣기'):''}
-    ${btn('done',id,isDone(id)?'✓ 공부함':'공부했어요',isDone(id)?'on':'')}
     ${btn('save',id,data.saved.includes(id)?'★ 저장됨':'☆ 복습장에 저장',data.saved.includes(id)?'on':'')}${extra}</div>
   </div>`;
 }
@@ -346,9 +698,9 @@ const VIEWS={
       const prev=rows[from+i-1], more=i===0&&prev&&prev[0]===title;
       const head=title&&(i===0||part[i-1][0]!==title)?`<h2>${title}${more?' (이어서)':''}</h2>`:'';
       const tag=label||QA[ITEMS[id].en];
-      return head+(tag?`<p class="label">${tag}</p>`:'')+card(id);
+      return head+(tag?`<p class="label">${tag}</p>`:'')+card(id,'',true);
     }).join('');
-    return chips(Object.keys(SITS),sit,'sit')+`<p class="sub" id="listTop">총 ${rows.length}개 · ${PRON_TIP}</p>`+html+pager('talkPage','회화',talkPage,rows.length);
+    return chips(Object.keys(SITS),sit,'sit')+`<p class="sub" id="listTop">총 ${rows.length}개 · ${PRON_TIP}<br>문장 속 단어를 누르면 뜻이 나와요.</p>`+html+pager('talkPage','회화',talkPage,rows.length);
   },
   quiz:quizView,
   review:reviewView,
@@ -370,7 +722,7 @@ const fits={mean:()=>true,blank:x=>x.type==='s',order:canOrder};
 const KIND={mean:'뜻 고르기',blank:'빈칸 채우기',order:'문장 만들기'};
 
 // 뜻이 비슷한 단어는 서로의 오답 보기로 내지 않아요.
-const ALIKE=[['hello','hi'],['goodbye','bye'],['time','hour'],['Goodbye!','Take care.']];
+const ALIKE=[['hello','hi'],['goodbye','bye'],['time','hour'],['Goodbye!','Take care.'],['house','home'],['cold','cool'],['hot','warm'],['rain','rainy'],['snow','snowy'],['cloud','cloudy'],['sun','sunny'],['fine','good'],['good','great'],['fine','okay'],['happy','glad'],['storm','stormy'],['fog','foggy'],['trip','travel'],['trip','tour'],['toilet','bathroom'],['later','soon'],['yard','garden'],['cold','chilly'],['cold','freezing'],['chilly','freezing'],['cool','chilly'],['excuse','pardon'],['marry','married'],['hot','heat'],['Mr.','sir'],['Ms.','ma\'am'],['plane','flight'],['clock','watch'],['lamp','light'],['house','apartment'],['home','apartment'],['wind','breeze']];
 const alike=(a,b)=>ALIKE.some(g=>g.includes(a)&&g.includes(b));
 function makeQuestion(kind,id){
   const x=ITEMS[id];
@@ -412,7 +764,7 @@ function quizMenu(){
   return `<h2 style="margin-top:0">1. 주제 고르기</h2><div class="chips">${chip('mine','내가 배운 것')}</div>
     <p class="label">단어</p><div class="chips">${Object.keys(WORDS).map(n=>chip('w:'+n,n)).join('')}</div>
     <p class="label">상황별 회화</p><div class="chips">${Object.keys(SITS).map(n=>chip('s:'+n,n)).join('')}</div>
-    <h2>2. 문제 수</h2><div class="chips" style="grid-template-columns:repeat(4,1fr)">${[5,10,15,20].map(n=>btn('quizSize',n,n+'개',quizSize===n?'on':'')).join('')}</div>
+    <h2>2. 문제 수</h2><div class="chips" style="grid-template-columns:repeat(3,1fr)">${[5,10,20,30,50].map(n=>btn('quizSize',n,n+'개',quizSize===n?'on':'')).join('')}</div>
     <h2>3. 퀴즈 시작</h2><p class="sub">${note}</p><div class="menu">${kinds}</div>`;
 }
 
@@ -471,7 +823,7 @@ function recordView(){
   const list=(title,ids)=>`<div class="card"><h2 style="margin-top:0">${title}</h2>${ids.length?'<ul>'+ids.filter(id=>ITEMS[id]).map(id=>`<li><b lang="en">${esc(ITEMS[id].en)}</b> · ${ITEMS[id].ko}</li>`).join('')+'</ul>':'<p class="sub">아직 없어요.</p>'}</div>`;
   const past=Object.keys(data.log).filter(d=>d!==today()).sort().reverse().slice(0,7);
   return `<p class="sub">오늘 (${today()})</p><div class="stats"><div><b>${l.s.length}</b>문장</div><div><b>${l.w.length}</b>단어</div><div><b>${l.q}</b>푼 문제</div></div>
-  <p class="sub">맞힌 문제 ${l.c}개${l.q?` (정답률 ${Math.round(l.c/l.q*100)}%)`:''}<br>"공부했어요"를 누르거나 발음을 들으면 기록돼요.</p>
+  <p class="sub">맞힌 문제 ${l.c}개${l.q?` (정답률 ${Math.round(l.c/l.q*100)}%)`:''}<br>"발음 듣기"를 눌러 들으면 기록돼요.</p>
   ${list('오늘 공부한 문장',l.s)}${list('오늘 공부한 단어',l.w)}
   ${past.length?`<div class="card"><h2 style="margin-top:0">지난 기록</h2><ul>${past.map(d=>{const p=data.log[d];return `<li>${d}: 문장 ${p.s.length} · 단어 ${p.w.length} · 문제 ${p.q}</li>`}).join('')}</ul></div>`:''}`;
 }
@@ -481,6 +833,7 @@ const route=()=>{const h=location.hash.slice(1);return VIEWS[h]&&h!=='start'?h:'
 // 앱을 열 때는 항상 표지 화면부터 보여줘요.
 let page='start';
 function render(){
+  closePop();
   document.documentElement.style.fontSize=data.font+'px';
   document.body.classList.toggle('starting',page==='start');
   $('head').hidden=page==='start';
@@ -507,6 +860,9 @@ addEventListener('hashchange',()=>{if(page!=='start'&&route()!==page){const next
 
 const current=()=>shownWrong||quiz.list[quiz.i];
 const ACTIONS={
+  look:w=>{looked=w;opener=document.activeElement&&document.activeElement.dataset.arg===w?document.activeElement:null;document.body.style.overflow='hidden';popup();const b=$('pop').querySelector('button');if(b)b.focus({preventScroll:true});},
+  lookSave:id=>{const i=data.saved.indexOf(id);if(i<0)data.saved.push(id);else data.saved.splice(i,1);save();popup();},
+  lookClose:closePop,
   prev:goBack,
   exit:()=>{page='start';render();window.scrollTo(0,0);},
   begin:()=>go('home'),
@@ -536,6 +892,9 @@ const ACTIONS={
   reset:()=>{data={saved:[],wrong:{},log:{},font:17,rate:0.8};confirmReset=false;save();render();}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled)ACTIONS[b.dataset.act](b.dataset.arg);});
+// 창 바깥을 누르거나 Esc를 누르면 닫혀요.
+$('pop').addEventListener('click',e=>{if(e.target===$('pop'))closePop();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
 if(canSpeak)speechSynthesis.getVoices();
 render();
 </script>
